@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>allthatilike.</title>
+  <!-- Google Fonts: Handwritten logo (Caveat) & Minimalist body (Inter, Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-main: #1a1a1a;
+      --text-sub: #767676;
+      --border-light: #e5e5e5;
+      --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 32px;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    nav li button {
+      padding-bottom: 4px;
+      position: relative;
+      color: var(--text-sub);
+      transition: color 0.2s;
+    }
+
+    nav li button:hover,
+    nav li button.active {
+      color: var(--text-main);
+    }
+
+    nav li button.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      background-color: var(--text-main);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px 120px;
+      min-height: 75vh;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Editorial Asymmetric Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      row-gap: 90px;
+      column-gap: 40px;
+      align-items: start;
+    }
+
+    .gallery-item {
+      cursor: pointer;
+      display: block;
+    }
+
+    /* Asymmetric lookbook placement */
+    .gallery-item.layout-wide { grid-column: 1 / 8; }
+    .gallery-item.layout-tall-right { grid-column: 9 / 13; margin-top: 40px; }
+    .gallery-item.layout-center-small { grid-column: 3 / 8; }
+    .gallery-item.layout-right-wide { grid-column: 9 / 13; margin-top: 20px; }
+
+    .img-wrapper {
+      position: relative;
+      overflow: hidden;
+      background-color: #f4f4f4;
+      width: 100%;
+    }
+
+    .img-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
+    }
+
+    /* Desktop hover effect only */
+    @media (hover: hover) {
+      .hover-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
+
+      .hover-overlay span {
+        color: #fff;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        background: rgba(26, 26, 26, 0.75);
+        padding: 6px 12px;
+      }
+
+      .gallery-item:hover .img-wrapper img {
+        transform: scale(1.025);
+      }
+
+      .gallery-item:hover .hover-overlay {
+        opacity: 1;
+      }
+    }
+
+    @media (hover: none) {
+      .hover-overlay { display: none; }
+    }
+
+    .item-caption {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: 0.01em;
+    }
+
+    /* Main Gallery Category Links Banner */
+    .gallery-more-links {
+      margin-top: 84px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-more-btn {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+      padding-bottom: 4px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .gallery-more-btn:hover {
+      border-bottom-color: var(--text-main);
+      opacity: 0.8;
+    }
+
+    /* Detail Page View */
+    .detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .back-btn,
+    .copy-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover,
+    .copy-link-btn:hover {
+      color: var(--text-main);
+    }
+
+    .detail-container {
+      display: grid;
+      grid-template-columns: 7fr 4fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .detail-images {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .detail-images img {
+      width: 100%;
+      display: block;
+      background: #f4f4f4;
+    }
+
+    .detail-info {
+      position: sticky;
+      top: 120px;
+    }
+
+    .detail-code {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      font-size: 1.8rem;
+      font-weight: 400;
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-desc {
+      font-size: 0.95rem;
+      color: #444;
+      margin-bottom: 36px;
+      line-height: 1.8;
+    }
+
+    .spec-list {
+      border-top: 1px solid var(--border-light);
+      margin-bottom: 40px;
+    }
+
+    .detail-story {
+      margin-top: -8px;
+      margin-bottom: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .detail-story-label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .detail-story-text {
+      font-size: 0.9rem;
+      color: #4a4a4a;
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+
+    .spec-row {
+      display: flex;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.88rem;
+    }
+
+    .spec-label {
+      width: 100px;
+      color: var(--text-sub);
+    }
+
+    .spec-value {
+      flex: 1;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .detail-actions button {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background-color: var(--text-main);
+      color: #fff;
+      padding: 14px 32px;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background-color: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--text-main);
+      padding: 13px 32px;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f5f5f5;
+    }
+
+    /* Contact Page (Inquiry & Order Tabs + Studio Info) */
+    .custom-wrapper {
+      max-width: 560px;
+      margin: 20px auto 0;
+    }
+
+    .contact-intro {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+
+    .tab-header {
+      display: flex;
+      gap: 32px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 40px;
+    }
+
+    .tab-btn {
+      font-size: 1rem;
+      padding-bottom: 12px;
+      color: var(--text-sub);
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--text-main);
+    }
+
+    .form-panel {
+      display: none;
+    }
+
+    .form-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-group {
+      margin-bottom: 32px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #d0d0d0;
+      padding: 10px 0;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: transparent;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-bottom-color: var(--text-main);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .form-notice {
+      margin-top: 20px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: none;
+    }
+
+    .studio-info {
+      margin-top: 72px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      font-size: 0.85rem;
+    }
+
+    .studio-info-item h4 {
+      font-weight: 400;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .studio-info-item a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Order Check Table */
+    .order-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .order-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 520px;
+    }
+
+    .order-table th,
+    .order-table td {
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .order-table th {
+      font-weight: 400;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+    }
+
+    .order-status-select {
+      border: 1px solid #d8d8d8;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .order-status-select:focus {
+      border-color: var(--text-main);
+    }
+
+    .order-status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      background-color: #fafafa;
+      letter-spacing: 0.02em;
+    }
+
+    .order-status-badge.done {
+      background-color: var(--text-main);
+      color: #fff;
+      border-color: var(--text-main);
+    }
+
+    .admin-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .admin-toggle-btn {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .admin-toggle-btn:hover {
+      color: var(--text-main);
+    }
+
+    .admin-login-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .admin-login-box.active {
+      display: flex;
+    }
+
+    .admin-login-box input {
+      border: none;
+      border-bottom: 1px solid #d0d0d0;
+      padding: 4px 6px;
+      font-size: 0.82rem;
+      width: 120px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .admin-login-box input:focus {
+      border-bottom-color: var(--text-main);
+    }
+
+    .admin-login-box button {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border: 1px solid var(--text-main);
+      background: var(--text-main);
+      color: #fff;
+    }
+
+    /* About Page */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text h2 {
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin-bottom: 24px;
+    }
+
+    .about-text p {
+      font-size: 0.95rem;
+      color: #444;
+      margin-bottom: 20px;
+      line-height: 1.85;
+    }
+
+    .about-images {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .about-images img {
+      width: 100%;
+      background: #f4f4f4;
+      display: block;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .footer-links a {
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      nav ul {
+        gap: 20px;
+        font-size: 0.85rem;
+      }
+
+      main {
+        padding: 32px 20px 80px;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        row-gap: 48px;
+      }
+
+      .gallery-item.layout-wide,
+      .gallery-item.layout-tall-right,
+      .gallery-item.layout-center-small,
+      .gallery-item.layout-right-wide {
+        grid-column: 1 / -1;
+        margin-top: 0;
+      }
+
+      .detail-container,
+      .about-grid,
+      .studio-info {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .studio-info {
+        gap: 20px;
+      }
+
+      .detail-info {
+        position: static;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 12px;
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="logo" onclick="navigateTo('All')">allthatilike.</div>
+      <nav>
+        <ul>
+          <li><button class="nav-btn active" data-target="All">All</button></li>
+          <li><button class="nav-btn" data-target="Furniture">Furniture</button></li>
+          <li><button class="nav-btn" data-target="Props">Props</button></li>
+          <li><button class="nav-btn" data-target="Contact">Contact</button></li>
+          <li><button class="nav-btn" data-target="About">About</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Gallery View (All / Furniture / Props) -->
+    <section id="view-gallery" class="view-section active">
+      <div class="gallery-grid" id="gallery-container">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="gallery-more-links" id="gallery-more-links">
+        <button type="button" class="gallery-more-btn" onclick="navigateTo('Furniture')">View all Furniture →</button>
+        <button type="button" class="gallery-more-btn" onclick="navigateTo('Props')">View all Props →</button>
+      </div>
+    </section>
+
+    <!-- 2. Product Detail View -->
+    <section id="view-detail" class="view-section">
+      <div class="detail-topbar">
+        <button class="back-btn" onclick="goBackToGallery()">← Back to list</button>
+        <button class="copy-link-btn" id="copy-link-btn" onclick="copyCurrentProductLink()">Copy link</button>
+      </div>
+      <div class="detail-container" id="detail-container">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Contact View (Inquiry & Order + Studio Info) -->
+    <section id="view-contact" class="view-section">
+      <div class="custom-wrapper">
+        <p class="contact-intro">
+          제품 문의부터 주문제작 오더까지 편하게 남겨 주세요. 확인 후 순차적으로 답변드립니다.
+        </p>
+
+        <div class="tab-header">
+          <button class="tab-btn active" onclick="switchCustomTab('inquiry')">Inquiry (문의)</button>
+          <button class="tab-btn" onclick="switchCustomTab('order')">Order (오더)</button>
+          <button class="tab-btn" onclick="switchCustomTab('check')">Order Check (오더 확인)</button>
+        </div>
+
+        <!-- Inquiry Form -->
+        <form id="form-inquiry" class="form-panel active" onsubmit="handleFormSubmit(event, 'inquiry')">
+          <div class="form-group">
+            <label for="inq-name">Name (이름)</label>
+            <input type="text" id="inq-name" required placeholder="성함을 입력해 주세요">
+          </div>
+          <div class="form-group">
+            <label for="inq-contact">Contact (연락처 / 이메일 / 인스타 ID)</label>
+            <input type="text" id="inq-contact" required placeholder="답변 받으실 연락처를 남겨 주세요">
+          </div>
+          <div class="form-group">
+            <label for="inq-type">Inquiry Type (문의 유형)</label>
+            <select id="inq-type" required>
+              <option value="가격 문의">가격 문의</option>
+              <option value="배송 문의">배송 문의</option>
+              <option value="사이즈/커스텀 문의">사이즈/커스텀 문의</option>
+              <option value="제작 기간 문의">제작 기간 문의</option>
+              <option value="기타 문의">기타 문의</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inq-category">Category (카테고리)</label>
+            <select id="inq-category" onchange="updateProductOptions('inq-category', 'inq-product')">
+              <option value="All">전체 (All)</option>
+              <option value="Furniture">Furniture (가구)</option>
+              <option value="Props">Props (소품)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inq-product">Product (관심 제품)</label>
+            <select id="inq-product">
+              <!-- Populated dynamically by JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inq-message">Message (문의 내용)</label>
+            <textarea id="inq-message" required placeholder="사이즈 변경, 제작 기간 등 궁금하신 내용을 자유롭게 적어 주세요."></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Submit</button>
+          <p class="form-notice" id="notice-inquiry">문의가 접수되었습니다. 확인 후 빠르게 답변드리겠습니다.</p>
+        </form>
+
+        <!-- Order Form -->
+        <form id="form-order" class="form-panel" onsubmit="handleFormSubmit(event, 'order')">
+          <p class="contact-intro" style="margin-bottom: 28px; font-size: 0.85rem;">
+            · <strong>가구(Furniture)</strong>는 본 오더 양식을 통해 접수 후, 기재하신 연락처로 가격·일정을 안내드립니다.<br>
+            · <strong>소품(Props)</strong>은 각 제품 상세페이지의 <strong>스마트스토어 링크</strong>에서 바로 구매하실 수 있습니다.
+          </p>
+          <div class="form-group">
+            <label for="ord-name">Name (이름)</label>
+            <input type="text" id="ord-name" required placeholder="주문자 성함">
+          </div>
+          <div class="form-group">
+            <label for="ord-contact">Contact (연락처)</label>
+            <input type="text" id="ord-contact" required placeholder="전화번호 또는 이메일">
+          </div>
+          <div class="form-group">
+            <label for="ord-product">Furniture Product (가구 제품명)</label>
+            <select id="ord-product" required>
+              <!-- Populated dynamically with Furniture items by JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ord-mod">Modification (변경 여부)</label>
+            <select id="ord-mod" onchange="toggleModificationDetail()">
+              <option value="변경 없음 (기본 사양)">변경 없음 (기본 사양)</option>
+              <option value="사이즈 변경">사이즈 변경</option>
+              <option value="수종/마감 변경">수종/마감 변경</option>
+              <option value="기타 맞춤 변경">기타 맞춤 변경</option>
+            </select>
+          </div>
+          <div class="form-group" id="ord-mod-detail-group" style="display: none;">
+            <label for="ord-mod-detail">Modification Details (변경 요청 내용)</label>
+            <textarea id="ord-mod-detail" placeholder="원하시는 사이즈(W×D×H), 수종, 마감 등 변경 사항을 자세히 적어 주세요."></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Submit Order (오더 접수)</button>
+          <p class="form-notice" id="notice-order">오더가 접수되었습니다. [오더 확인] 탭에서 접수 내역과 제작 상태를 확인하실 수 있습니다.</p>
+        </form>
+
+        <!-- Order Check Panel -->
+        <div id="panel-check" class="form-panel">
+          <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
+            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.
+          </p>
+          <div class="order-table-wrapper">
+            <table class="order-table">
+              <thead>
+                <tr>
+                  <th>주문자</th>
+                  <th>제품명</th>
+                  <th>커스텀 여부</th>
+                  <th>제작 상태</th>
+                </tr>
+              </thead>
+              <tbody id="order-check-tbody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="form-notice" id="notice-check" style="margin-top: 16px;"></p>
+
+          <!-- Admin Mode Toggle -->
+          <div class="admin-bar">
+            <span id="admin-mode-label" style="display:none; color: var(--text-main);">관리자 모드 활성화됨</span>
+            <button type="button" class="admin-toggle-btn" id="admin-toggle-btn" onclick="toggleAdminLoginBox()">관리자 모드</button>
+          </div>
+          <div class="admin-login-box" id="admin-login-box">
+            <input type="password" id="admin-pw-input" placeholder="비밀번호 (1234)" onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyAdminLogin();}">
+            <button type="button" onclick="verifyAdminLogin()">확인</button>
+          </div>
+        </div>
+
+        <!-- Studio Info -->
+        <div class="studio-info">
+          <div class="studio-info-item">
+            <h4>Location</h4>
+            <p>경기도 수원시 영통구<br>(예약제 방문)</p>
+          </div>
+          <div class="studio-info-item">
+            <h4>Contact</h4>
+            <p>hello@allthatilike.com<br>010-0000-0000</p>
+          </div>
+          <div class="studio-info-item">
+            <h4>SNS</h4>
+            <a href="https://instagram.com" target="_blank" rel="noopener">@allthatilike ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. About View (Strictly Brand & Maker Story) -->
+    <section id="view-about" class="view-section">
+      <div class="about-grid">
+        <div class="about-text">
+          <h2>allthatilike.</h2>
+          <p>
+            좋아하는 형태와 질감, 일상에 자연스럽게 스며드는 물건들을 만듭니다.
+            화이트 오크와 같은 단단한 원목이 가진 본연의 결을 살려, 과한 장식 없이 오래도록 곁에 둘 수 있는 가구와 소품을 작업합니다.
+          </p>
+          <p>
+            모든 작업은 주문 제작을 기본으로 하며, 손으로 직접 다듬고 마감하여 시간이 흐를수록 깊은 멋이 더해지는 물건을 지향합니다.
+          </p>
+        </div>
+        <div class="about-images">
+          <img src="https://placehold.co/900x600/f4f4f4/999999?text=Workshop+Process+01" alt="작업 과정 사진 1">
+          <img src="https://placehold.co/900x550/f4f4f4/999999?text=Workshop+Process+02" alt="작업 과정 사진 2">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 allthatilike. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="https://instagram.com" target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="https://youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    // Product sample data (featured: true -> shown on main 'All' page, ready for Notion sync)
+    const products = [
+      {
+        id: 'F01',
+        category: 'Furniture',
+        featured: true,
+        title: 'Low Oak Coffee Table',
+        layout: 'layout-wide',
+        image: 'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Low+Oak+Coffee+Table',
+        detailImages: [
+          'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Main+View',
+          'https://placehold.co/1000x680/eae6df/777777?text=F01+Detail+Cut'
+        ],
+        size: 'W 1100 × D 550 × H 330 mm',
+        material: 'White Oak (화이트 오크)',
+        finish: 'Natural Oil Finish',
+        leadTime: '제작 기간 약 2~3주',
+        description: '낮은 시선에서 공간의 여백을 살려주는 오벌 형태의 원목 테이블입니다. 부드럽게 깎아낸 상판 모서리와 단단한 다리 구조가 안정감을 줍니다.',
+        story: '거실의 중심을 과하게 채우기보다, 빛과 여백이 자연스럽게 머무를 수 있는 가구를 만들고 싶었습니다. 시선을 낮춘 높이감과 손끝에 닿는 부드러운 곡선을 통해 일상에 차분한 온기가 스며들기를 바라는 마음을 담았습니다.'
+      },
+      {
+        id: 'F02',
+        category: 'Furniture',
+        featured: true,
+        title: 'Small Glass Cabinet',
+        layout: 'layout-tall-right',
+        image: 'https://placehold.co/600x780/edeae4/777777?text=F02+Small+Glass+Cabinet',
+        detailImages: [
+          'https://placehold.co/800x1000/edeae4/777777?text=F02+Front+View'
+        ],
+        size: 'W 450 × D 300 × H 620 mm',
+        material: 'White Oak, Clear Glass',
+        finish: 'Natural Oil Finish',
+        leadTime: '제작 기간 약 3~4주',
+        description: '자주 쓰는 찻잔이나 아끼는 오브제를 먼지 없이 보관할 수 있는 소형 유리 수납장입니다.',
+        story: '아끼는 물건들을 닫아두기보다, 은은한 유리 너머로 하나의 풍경처럼 바라볼 수 있도록 의도했습니다. 절제된 프레임 두께로 가구 자체의 존재감은 덜어내고, 안에 담긴 물건의 이야기가 돋보이게 만들었습니다.'
+      },
+      {
+        id: 'F03',
+        category: 'Furniture',
+        featured: false,
+        title: 'Curved Bench',
+        layout: 'layout-center-small',
+        image: 'https://placehold.co/900x560/f2f0ec/777777?text=F03+Curved+Bench',
+        detailImages: [
+          'https://placehold.co/900x560/f2f0ec/777777?text=F03+Bench+View'
+        ],
+        size: 'W 1050 × D 380 × H 420 mm',
+        material: 'White Oak, Linen Cushion',
+        finish: 'Natural Oil Finish',
+        leadTime: '제작 기간 약 2~3주',
+        description: '현관이나 거실 한쪽에 두기 좋은 곡선형 원목 벤치입니다. 탈부착이 가능한 리넨 방석을 함께 구성했습니다.',
+        story: '잠시 걸터앉아 숨을 고르거나 가방을 내려두는 짧은 순간에도 편안함이 느껴지길 바랐습니다. 차갑지 않은 곡선의 비례와 거칠지 않은 리넨의 결이 공간에 담백한 리듬감을 더해줍니다.'
+      },
+      {
+        id: 'P01',
+        category: 'Props',
+        featured: true,
+        title: 'Wooden Objects & Coasters',
+        layout: 'layout-right-wide',
+        image: 'https://placehold.co/800x600/e9e6e0/777777?text=P01+Wooden+Objects+%26+Coasters',
+        detailImages: [
+          'https://placehold.co/900x600/e9e6e0/777777?text=P01+Props+Detail'
+        ],
+        size: 'Coaster 100 × 100 mm / Tray 240 × 130 mm',
+        material: 'Walnut & White Oak',
+        finish: 'Beeswax / Food-safe Oil',
+        leadTime: '제작 기간 약 5~7일',
+        storeUrl: 'https://smartstore.naver.com/',
+        description: '결이 살아있는 원목 자투리를 활용해 만든 코스터와 트레이 세트입니다. 테이블 위에 따뜻한 포인트를 더해줍니다.',
+        story: '가구를 만들고 남은 작은 원목 조각에도 쓰임과 아름다움이 있다고 생각했습니다. 매일 마주하는 테이블 위에서 자연의 질감을 가장 가까이, 부담 없이 경험할 수 있도록 소박하고 정갈한 형태로 다듬었습니다.'
+      },
+      {
+        id: 'P02',
+        category: 'Props',
+        featured: true,
+        title: 'Minimal Wooden Tray',
+        layout: 'layout-center-small',
+        image: 'https://placehold.co/900x560/ece9e3/777777?text=P02+Minimal+Wooden+Tray',
+        detailImages: [
+          'https://placehold.co/900x560/ece9e3/777777?text=P02+Tray+Detail'
+        ],
+        size: 'W 320 × D 180 × H 25 mm',
+        material: 'White Oak',
+        finish: 'Food-safe Oil',
+        leadTime: '제작 기간 약 5~7일',
+        storeUrl: 'https://smartstore.naver.com/',
+        description: '다과나 작은 오브제를 올려두기 좋은 미니멀한 원목 트레이입니다. 얇고 정갈한 테두리 라인이 특징입니다.',
+        story: '비워두었을 때도, 무언가를 올려두었을 때도 단정한 인상을 주는 오브제를 고민했습니다. 불필요한 장식을 모두 덜어내고 얇은 테두리와 오크 특유의 결만 남겨, 어떤 공간과도 자연스럽게 어우러지도록 했습니다.'
+      }
+    ];
+
+    // Order list state (starts with a sample entry for preview)
+    const orderList = [
+      {
+        id: 'ORD-01',
+        name: '김민수',
+        contact: '010-1234-5678',
+        product: 'F01 / Low Oak Coffee Table',
+        custom: '사이즈 변경',
+        status: '제작중'
+      }
+    ];
+
+    let currentCategory = 'All';
+    let isAdminMode = false;
+
+    // Toggle Admin login box or log out if already in Admin mode
+    function toggleAdminLoginBox() {
+      const box = document.getElementById('admin-login-box');
+      const notice = document.getElementById('notice-check');
+
+      if (isAdminMode) {
+        isAdminMode = false;
+        document.getElementById('admin-mode-label').style.display = 'none';
+        document.getElementById('admin-toggle-btn').textContent = '관리자 모드';
+        box.classList.remove('active');
+        notice.textContent = '관리자 모드가 해제되었습니다.';
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 3000);
+        renderOrderCheckList();
+        return;
+      }
+
+      box.classList.toggle('active');
+      if (box.classList.contains('active')) {
+        document.getElementById('admin-pw-input').focus();
+      }
+    }
+
+    // Verify Admin password (demo password: 1234)
+    function verifyAdminLogin() {
+      const input = document.getElementById('admin-pw-input');
+      const notice = document.getElementById('notice-check');
+
+      if (input.value === '1234') {
+        isAdminMode = true;
+        input.value = '';
+        document.getElementById('admin-login-box').classList.remove('active');
+        document.getElementById('admin-mode-label').style.display = 'inline';
+        document.getElementById('admin-toggle-btn').textContent = '로그아웃';
+        notice.textContent = '관리자 모드로 전환되었습니다. 이제 제작 상태를 수정할 수 있습니다.';
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 4000);
+        renderOrderCheckList();
+      } else {
+        notice.textContent = '비밀번호가 일치하지 않습니다. (테스트 비밀번호: 1234)';
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 3000);
+      }
+    }
+
+    // Mask name (e.g., 김민수 -> 김*수, 홍길 -> 홍*)
+    function maskName(name) {
+      const trimmed = (name || '').trim();
+      if (trimmed.length <= 1) return trimmed;
+      if (trimmed.length === 2) return `${trimmed[0]}*`;
+      return `${trimmed[0]}${'*'.repeat(trimmed.length - 2)}${trimmed[trimmed.length - 1]}`;
+    }
+
+    // Extract last 4 digits of phone/contact
+    function getLastFourDigits(contact) {
+      const digits = (contact || '').replace(/\D/g, '');
+      if (digits.length >= 4) return digits.slice(-4);
+      return contact ? contact.slice(-4) : '----';
+    }
+
+    // Render Order Check Table
+    function renderOrderCheckList() {
+      const tbody = document.getElementById('order-check-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (orderList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#767676; padding:32px 0;">접수된 오더 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      const statuses = ['결제 전', '결제 확인', '제작중', '제작완료', '배송완료'];
+
+      orderList.forEach((order, index) => {
+        const masked = `${maskName(order.name)} (${getLastFourDigits(order.contact)})`;
+        const optionsHtml = statuses
+          .map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`)
+          .join('');
+
+        const statusCellHtml = isAdminMode
+          ? `<select class="order-status-select" onchange="updateOrderStatus(${index}, this.value)">${optionsHtml}</select>`
+          : `<span class="order-status-badge ${order.status === '배송완료' ? 'done' : ''}">${order.status}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${masked}</td>
+          <td>${order.product}</td>
+          <td>${order.custom}</td>
+          <td>${statusCellHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Update Order Status in Order Check Table
+    function updateOrderStatus(index, newStatus) {
+      if (!orderList[index]) return;
+      orderList[index].status = newStatus;
+      const notice = document.getElementById('notice-check');
+      notice.textContent = `${maskName(orderList[index].name)}님의 [${orderList[index].product}] 상태가 [${newStatus}](으)로 변경되었습니다.`;
+      notice.style.display = 'block';
+      setTimeout(() => { notice.style.display = 'none'; }, 4000);
+    }
+
+    // Render Gallery Grid
+    function renderGallery(category) {
+      const container = document.getElementById('gallery-container');
+      const moreLinks = document.getElementById('gallery-more-links');
+      container.innerHTML = '';
+
+      let filtered = [];
+      if (category === 'All') {
+        // Show only featured items on main page (2 Furniture + 2 Props)
+        const featuredFurniture = products.filter(p => p.category === 'Furniture' && p.featured).slice(0, 2);
+        const featuredProps = products.filter(p => p.category === 'Props' && p.featured).slice(0, 2);
+        filtered = [...featuredFurniture, ...featuredProps];
+        if (moreLinks) moreLinks.style.display = 'flex';
+      } else {
+        filtered = products.filter(p => p.category === category);
+        if (moreLinks) moreLinks.style.display = 'none';
+      }
+
+      filtered.forEach((item, index) => {
+        const el = document.createElement('article');
+        const layoutClass = ['layout-wide', 'layout-tall-right', 'layout-center-small', 'layout-right-wide'][index % 4];
+        el.className = `gallery-item ${layoutClass}`;
+        el.onclick = () => {
+          window.location.hash = item.id;
+        };
+
+        el.innerHTML = `
+          <div class="img-wrapper">
+            <img src="${item.image}" alt="${item.title}">
+            <div class="hover-overlay"><span>View details →</span></div>
+          </div>
+          <div class="item-caption">${item.id} / ${item.title}</div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    // Open Product Detail View
+    function openDetail(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+
+      const container = document.getElementById('detail-container');
+      const imagesHtml = product.detailImages.map(src => `<img src="${src}" alt="${product.title}">`).join('');
+
+      const actionButtonsHtml = product.category === 'Props'
+        ? `
+          <div class="detail-actions">
+            <button class="btn-secondary" onclick="goToInquiryWithProduct('${product.id} / ${product.title}')">문의하기</button>
+            <a class="btn-primary" href="${product.storeUrl || 'https://smartstore.naver.com/'}" target="_blank" rel="noopener" style="flex: 1; min-width: 140px; text-align: center;">스마트스토어 구매 ↗</a>
+          </div>
+        `
+        : `
+          <div class="detail-actions">
+            <button class="btn-secondary" onclick="goToInquiryWithProduct('${product.id} / ${product.title}')">문의하기</button>
+            <button class="btn-primary" onclick="goToOrderWithProduct('${product.id} / ${product.title}')">오더하기</button>
+          </div>
+        `;
+
+      container.innerHTML = `
+        <div class="detail-images">${imagesHtml}</div>
+        <div class="detail-info">
+          <div class="detail-code">${product.id} / ${product.category}</div>
+          <h1 class="detail-title">${product.title}</h1>
+          <p class="detail-desc">${product.description}</p>
+          <div class="spec-list">
+            <div class="spec-row"><div class="spec-label">Size</div><div class="spec-value">${product.size}</div></div>
+            <div class="spec-row"><div class="spec-label">Material</div><div class="spec-value">${product.material}</div></div>
+            <div class="spec-row"><div class="spec-label">Finish</div><div class="spec-value">${product.finish}</div></div>
+            <div class="spec-row"><div class="spec-label">Lead Time</div><div class="spec-value">${product.leadTime}</div></div>
+          </div>
+          ${product.story ? `
+          <div class="detail-story">
+            <div class="detail-story-label">Design Note</div>
+            <p class="detail-story-text">${product.story}</p>
+          </div>
+          ` : ''}
+          ${actionButtonsHtml}
+        </div>
+      `;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      showSection('view-detail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Copy direct link for Instagram sharing
+    function copyCurrentProductLink() {
+      const btn = document.getElementById('copy-link-btn');
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+      }).catch(() => {
+        btn.textContent = 'Copy failed';
+        setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+      });
+    }
+
+    function goBackToGallery() {
+      navigateTo(currentCategory);
+    }
+
+    // Populate product dropdown options filtered by category
+    function updateProductOptions(categorySelectId, productSelectId, selectedValue = '') {
+      const productEl = document.getElementById(productSelectId);
+      if (!productEl) return;
+
+      let filtered = products;
+      if (productSelectId === 'ord-product') {
+        // Order form is strictly for Furniture
+        filtered = products.filter(p => p.category === 'Furniture');
+      } else {
+        const categoryEl = document.getElementById(categorySelectId);
+        if (!categoryEl) return;
+        const selectedCategory = categoryEl.value;
+        filtered = selectedCategory === 'All'
+          ? products
+          : products.filter(p => p.category === selectedCategory);
+      }
+
+      productEl.innerHTML = '';
+      if (categorySelectId === 'inq-category') {
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '선택 안 함 / 기타';
+        defaultOpt.textContent = '선택 안 함 / 기타';
+        productEl.appendChild(defaultOpt);
+      }
+
+      filtered.forEach(p => {
+        const label = `${p.id} / ${p.title}`;
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        productEl.appendChild(opt);
+      });
+
+      if (selectedValue) {
+        productEl.value = selectedValue;
+      }
+    }
+
+    // Show/hide Modification Detail input based on selection
+    function toggleModificationDetail() {
+      const modSelect = document.getElementById('ord-mod');
+      const detailGroup = document.getElementById('ord-mod-detail-group');
+      const detailInput = document.getElementById('ord-mod-detail');
+      if (!modSelect || !detailGroup || !detailInput) return;
+
+      const needsDetail = modSelect.value !== '변경 없음 (기본 사양)';
+      detailGroup.style.display = needsDetail ? 'block' : 'none';
+      detailInput.required = needsDetail;
+      if (!needsDetail) {
+        detailInput.value = '';
+      }
+    }
+
+    // Update progress status notice inside Order Confirmation panel
+    function updateOrderProgressNotice() {
+      const status = document.getElementById('ord-progress-status').value;
+      const notice = document.getElementById('order-progress-notice');
+      notice.textContent = `현재 상태가 [${status}](으)로 변경되었습니다.`;
+    }
+
+    // Navigate to Contact Inquiry with Auto-filled Category & Product
+    function goToInquiryWithProduct(productName) {
+      navigateTo('Contact');
+      switchCustomTab('inquiry');
+      const prod = products.find(p => `${p.id} / ${p.title}` === productName);
+      document.getElementById('inq-category').value = prod ? prod.category : 'All';
+      updateProductOptions('inq-category', 'inq-product', productName);
+    }
+
+    // Navigate to Contact Order with Auto-filled Furniture Product
+    function goToOrderWithProduct(productName) {
+      navigateTo('Contact');
+      switchCustomTab('order');
+      updateProductOptions(null, 'ord-product', productName);
+    }
+
+    // Navigation switching
+    function navigateTo(target) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === target);
+      });
+
+      if (target === 'All' || target === 'Furniture' || target === 'Props') {
+        currentCategory = target;
+        renderGallery(target);
+        showSection('view-gallery');
+        try {
+          history.replaceState(null, '', window.location.href.split('#')[0]);
+        } catch (e) {
+          window.location.hash = '';
+        }
+      } else if (target === 'Contact') {
+        showSection('view-contact');
+        window.location.hash = 'contact';
+      } else if (target === 'About') {
+        showSection('view-about');
+        window.location.hash = 'about';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === sectionId);
+      });
+    }
+
+    // Contact Tab Switching (Inquiry / Order / Order Check)
+    function switchCustomTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        const isMatch =
+          (tabName === 'inquiry' && idx === 0) ||
+          (tabName === 'order' && idx === 1) ||
+          (tabName === 'check' && idx === 2);
+        btn.classList.toggle('active', isMatch);
+      });
+      document.getElementById('form-inquiry').classList.toggle('active', tabName === 'inquiry');
+      document.getElementById('form-order').classList.toggle('active', tabName === 'order');
+      document.getElementById('panel-check').classList.toggle('active', tabName === 'check');
+
+      if (tabName === 'check') {
+        renderOrderCheckList();
+      }
+    }
+
+    // Form Submission Simulation
+    function handleFormSubmit(event, type) {
+      event.preventDefault();
+      const notice = document.getElementById(`notice-${type}`);
+      notice.style.display = 'block';
+
+      if (type === 'order') {
+        const name = document.getElementById('ord-name').value;
+        const contact = document.getElementById('ord-contact').value;
+        const product = document.getElementById('ord-product').value;
+        const mod = document.getElementById('ord-mod').value;
+        const modDetail = document.getElementById('ord-mod-detail').value.trim();
+
+        orderList.unshift({
+          id: `ORD-${String(orderList.length + 1).padStart(2, '0')}`,
+          name,
+          contact,
+          product,
+          custom: modDetail ? `${mod} (${modDetail})` : mod,
+          status: '결제 전'
+        });
+        renderOrderCheckList();
+      }
+
+      event.target.reset();
+      if (type === 'inquiry') {
+        updateProductOptions('inq-category', 'inq-product');
+      } else {
+        updateProductOptions(null, 'ord-product');
+        toggleModificationDetail();
+      }
+      setTimeout(() => { notice.style.display = 'none'; }, 5000);
+    }
+
+    // Hash-based routing for Instagram deep links & back/forward buttons
+    function handleHashRoute() {
+      const hash = window.location.hash.replace('#', '');
+      if (hash === 'contact') {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === 'Contact');
+        });
+        showSection('view-contact');
+      } else if (hash === 'about') {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === 'About');
+        });
+        showSection('view-about');
+      } else if (hash && products.some(p => p.id === hash)) {
+        openDetail(hash);
+      } else {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === currentCategory);
+        });
+        renderGallery(currentCategory);
+        showSection('view-gallery');
+      }
+    }
+
+    // Bind top nav clicks
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.target));
+    });
+
+    // Listen for hash changes (browser/mobile back & forward)
+    window.addEventListener('hashchange', handleHashRoute);
+
+    // Initialize view and product dropdowns on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateProductOptions('inq-category', 'inq-product');
+      updateProductOptions(null, 'ord-product');
+      toggleModificationDetail();
+      renderOrderCheckList();
+      handleHashRoute();
+    });
+  </script>
+</body>
+</html>
