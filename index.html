@@ -939,8 +939,8 @@
   </footer>
 
   <script>
-    // Product sample data (featured: true -> shown on main 'All' page, ready for Notion sync)
-    const products = [
+    // Default fallback sample data (used if /api/products is unavailable or Notion DB has no images yet)
+    let products = [
       {
         id: 'F01',
         category: 'Furniture',
@@ -1030,6 +1030,29 @@
         story: '비워두었을 때도, 무언가를 올려두었을 때도 단정한 인상을 주는 오브제를 고민했습니다. 불필요한 장식을 모두 덜어내고 얇은 테두리와 오크 특유의 결만 남겨, 어떤 공간과도 자연스럽게 어우러지도록 했습니다.'
       }
     ];
+
+    // Fetch live products from Notion via Vercel Serverless API (/api/products)
+    async function loadProductsFromNotion() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          products = data.products.map(p => ({
+            ...p,
+            image: p.image || `https://placehold.co/900x600/f2f0ec/777777?text=${encodeURIComponent(p.id + ' ' + p.title)}`,
+            detailImages: (p.detailImages && p.detailImages.length > 0)
+              ? p.detailImages
+              : [p.image || `https://placehold.co/900x600/f2f0ec/777777?text=${encodeURIComponent(p.id + ' ' + p.title)}`]
+          }));
+          updateProductOptions('inq-category', 'inq-product');
+          updateProductOptions(null, 'ord-product');
+          handleHashRoute();
+        }
+      } catch (err) {
+        console.info('Using fallback sample products:', err);
+      }
+    }
 
     // Order list state (starts with a sample entry for preview)
     const orderList = [
@@ -1445,13 +1468,14 @@
     // Listen for hash changes (browser/mobile back & forward)
     window.addEventListener('hashchange', handleHashRoute);
 
-    // Initialize view and product dropdowns on load
+    // Initialize view and product dropdowns on load, then sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
       updateProductOptions('inq-category', 'inq-product');
       updateProductOptions(null, 'ord-product');
       toggleModificationDetail();
       renderOrderCheckList();
       handleHashRoute();
+      loadProductsFromNotion();
     });
   </script>
 </body>
