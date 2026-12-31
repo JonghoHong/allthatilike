@@ -474,6 +474,28 @@
       display: none;
     }
 
+    .form-notice.error {
+      color: #c93b2b;
+      font-weight: 400;
+    }
+
+    .field-error {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #c93b2b;
+      display: none;
+    }
+
+    .field-error.active {
+      display: block;
+    }
+
+    .form-group.has-error input,
+    .form-group.has-error textarea,
+    .form-group.has-error select {
+      border-bottom-color: #c93b2b;
+    }
+
     .studio-info {
       margin-top: 72px;
       padding-top: 32px;
@@ -780,14 +802,18 @@
         </div>
 
         <!-- Inquiry Form -->
-        <form id="form-inquiry" class="form-panel active" onsubmit="handleFormSubmit(event, 'inquiry')">
+        <form id="form-inquiry" class="form-panel active" onsubmit="handleFormSubmit(event, 'inquiry')" novalidate>
           <div class="form-group">
             <label for="inq-name">Name (이름)</label>
             <input type="text" id="inq-name" required placeholder="성함을 입력해 주세요">
           </div>
           <div class="form-group">
-            <label for="inq-contact">Contact (연락처 / 이메일 / 인스타 ID)</label>
-            <input type="text" id="inq-contact" required placeholder="답변 받으실 연락처를 남겨 주세요">
+            <label for="inq-phone">Phone (연락처 *필수)</label>
+            <input type="tel" id="inq-phone" required placeholder="010-1234-5678" maxlength="13" oninput="autoFormatPhone(this)">
+          </div>
+          <div class="form-group">
+            <label for="inq-email">Email (이메일 *선택)</label>
+            <input type="email" id="inq-email" placeholder="example@email.com">
           </div>
           <div class="form-group">
             <label for="inq-type">Inquiry Type (문의 유형)</label>
@@ -822,7 +848,7 @@
         </form>
 
         <!-- Order Form -->
-        <form id="form-order" class="form-panel" onsubmit="handleFormSubmit(event, 'order')">
+        <form id="form-order" class="form-panel" onsubmit="handleFormSubmit(event, 'order')" novalidate>
           <p class="contact-intro" style="margin-bottom: 28px; font-size: 0.85rem;">
             · <strong>가구(Furniture)</strong>는 본 오더 양식을 통해 접수 후, 기재하신 연락처로 가격·일정을 안내드립니다.<br>
             · <strong>소품(Props)</strong>은 각 제품 상세페이지의 <strong>스마트스토어 링크</strong>에서 바로 구매하실 수 있습니다.
@@ -832,8 +858,12 @@
             <input type="text" id="ord-name" required placeholder="주문자 성함">
           </div>
           <div class="form-group">
-            <label for="ord-contact">Contact (연락처)</label>
-            <input type="text" id="ord-contact" required placeholder="전화번호 또는 이메일">
+            <label for="ord-phone">Phone (연락처 *필수)</label>
+            <input type="tel" id="ord-phone" required placeholder="010-1234-5678" maxlength="13" oninput="autoFormatPhone(this)">
+          </div>
+          <div class="form-group">
+            <label for="ord-email">Email (이메일 *선택)</label>
+            <input type="email" id="ord-email" placeholder="example@email.com">
           </div>
           <div class="form-group">
             <label for="ord-product">Furniture Product (가구 제품명)</label>
@@ -861,7 +891,8 @@
         <!-- Order Check Panel -->
         <div id="panel-check" class="form-panel">
           <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
-            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.
+            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.<br>
+            <span style="font-size: 0.8rem;">* 오더 내용 변경이나 취소는 <button type="button" onclick="switchCustomTab('inquiry')" style="text-decoration: underline; color: var(--text-main);">Inquiry (문의)</button> 탭으로 남겨 주세요.</span>
           </p>
           <div class="order-table-wrapper">
             <table class="order-table">
@@ -1156,6 +1187,110 @@
       return contact ? contact.slice(-4) : '----';
     }
 
+    // Auto-format Korean phone number with hyphens as user types
+    function autoFormatPhone(input) {
+      const nums = input.value.replace(/\D/g, '').slice(0, 11);
+      if (nums.startsWith('02')) {
+        if (nums.length <= 2) input.value = nums;
+        else if (nums.length <= 5) input.value = `${nums.slice(0, 2)}-${nums.slice(2)}`;
+        else if (nums.length <= 9) input.value = `${nums.slice(0, 2)}-${nums.slice(2, 5)}-${nums.slice(5)}`;
+        else input.value = `${nums.slice(0, 2)}-${nums.slice(2, 6)}-${nums.slice(6, 10)}`;
+      } else {
+        if (nums.length <= 3) input.value = nums;
+        else if (nums.length <= 6) input.value = `${nums.slice(0, 3)}-${nums.slice(3)}`;
+        else if (nums.length <= 10) input.value = `${nums.slice(0, 3)}-${nums.slice(3, 6)}-${nums.slice(6)}`;
+        else input.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7, 11)}`;
+      }
+    }
+
+    // Validate Korean phone format (e.g., 010-1234-5678, 02-123-4567)
+    function isValidPhone(phone) {
+      return /^(01[016789]|02|0[3-9][0-9])-\d{3,4}-\d{4}$/.test(phone.trim());
+    }
+
+    // Validate Email format (optional field: empty is valid)
+    function isValidEmail(email) {
+      const trimmed = email.trim();
+      if (!trimmed) return true;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    }
+
+    // Strip parenthetical detail text for public Order Check table
+    function getPublicCustomLabel(custom) {
+      if (!custom) return '변경 없음';
+      return custom.replace(/\s*\(.*\)\s*$/, '').trim() || custom;
+    }
+
+    // Inline field error helpers
+    function showFieldError(inputEl, message) {
+      const group = inputEl.closest('.form-group');
+      if (!group) return;
+      group.classList.add('has-error');
+      let errEl = group.querySelector('.field-error');
+      if (!errEl) {
+        errEl = document.createElement('p');
+        errEl.className = 'field-error';
+        group.appendChild(errEl);
+      }
+      errEl.textContent = message;
+      errEl.classList.add('active');
+    }
+
+    function clearFieldError(inputEl) {
+      const group = inputEl.closest('.form-group');
+      if (!group) return;
+      group.classList.remove('has-error');
+      const errEl = group.querySelector('.field-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.remove('active');
+      }
+    }
+
+    // Validate a single field immediately on blur or input
+    function validateSingleField(inputEl) {
+      const id = inputEl.id;
+      const val = inputEl.value.trim();
+
+      if (id === 'inq-phone' || id === 'ord-phone') {
+        if (!val) {
+          showFieldError(inputEl, '연락처를 입력해 주세요.');
+        } else if (!isValidPhone(val)) {
+          showFieldError(inputEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+        } else {
+          clearFieldError(inputEl);
+        }
+      } else if (id === 'inq-email' || id === 'ord-email') {
+        if (val && !isValidEmail(val)) {
+          showFieldError(inputEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+        } else {
+          clearFieldError(inputEl);
+        }
+      } else if (id === 'inq-name') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '성함을 입력해 주세요.');
+      } else if (id === 'ord-name') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '주문자 성함을 입력해 주세요.');
+      } else if (id === 'inq-message') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '문의 내용을 입력해 주세요.');
+      } else if (id === 'ord-mod-detail') {
+        const mod = document.getElementById('ord-mod')?.value;
+        if (mod && mod !== '변경 없음 (기본 사양)' && !val) {
+          showFieldError(inputEl, '변경 요청 내용을 입력해 주세요.');
+        } else {
+          clearFieldError(inputEl);
+        }
+      }
+    }
+
+    function clearAllFieldErrors(formEl) {
+      if (!formEl) return;
+      formEl.querySelectorAll('.form-group.has-error').forEach(g => g.classList.remove('has-error'));
+      formEl.querySelectorAll('.field-error.active').forEach(el => {
+        el.textContent = '';
+        el.classList.remove('active');
+      });
+    }
+
     // Render Order Check Table
     function renderOrderCheckList() {
       const tbody = document.getElementById('order-check-tbody');
@@ -1171,6 +1306,7 @@
 
       orderList.forEach((order, index) => {
         const masked = `${maskName(order.name)} (${getLastFourDigits(order.contact)})`;
+        const publicCustom = getPublicCustomLabel(order.custom);
         const optionsHtml = statuses
           .map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`)
           .join('');
@@ -1183,7 +1319,7 @@
         tr.innerHTML = `
           <td>${masked}</td>
           <td>${order.product}</td>
-          <td>${order.custom}</td>
+          <td>${publicCustom}</td>
           <td>${statusCellHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1454,15 +1590,84 @@
     // Form Submission (Order saves directly to Notion via POST /api/orders)
     async function handleFormSubmit(event, type) {
       event.preventDefault();
+      const formEl = event.target;
       const notice = document.getElementById(`notice-${type}`);
+      notice.classList.remove('error');
+      notice.style.display = 'none';
+      clearAllFieldErrors(formEl);
 
-      if (type === 'order') {
-        const name = document.getElementById('ord-name').value;
-        const contact = document.getElementById('ord-contact').value;
+      if (type === 'inquiry') {
+        const nameEl = document.getElementById('inq-name');
+        const phoneEl = document.getElementById('inq-phone');
+        const emailEl = document.getElementById('inq-email');
+        const msgEl = document.getElementById('inq-message');
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const email = emailEl.value.trim();
+        const message = msgEl.value.trim();
+
+        let firstInvalid = null;
+        if (!name) {
+          showFieldError(nameEl, '성함을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = nameEl;
+        }
+        if (!isValidPhone(phone)) {
+          showFieldError(phoneEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+          if (!firstInvalid) firstInvalid = phoneEl;
+        }
+        if (!isValidEmail(email)) {
+          showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+          if (!firstInvalid) firstInvalid = emailEl;
+        }
+        if (!message) {
+          showFieldError(msgEl, '문의 내용을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = msgEl;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        notice.textContent = '문의가 접수되었습니다. 확인 후 빠르게 답변드리겠습니다.';
+        notice.style.display = 'block';
+      } else if (type === 'order') {
+        const nameEl = document.getElementById('ord-name');
+        const phoneEl = document.getElementById('ord-phone');
+        const emailEl = document.getElementById('ord-email');
+        const modDetailEl = document.getElementById('ord-mod-detail');
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const email = emailEl.value.trim();
         const product = document.getElementById('ord-product').value;
         const mod = document.getElementById('ord-mod').value;
-        const modDetail = document.getElementById('ord-mod-detail').value.trim();
+        const modDetail = modDetailEl.value.trim();
         const custom = modDetail ? `${mod} (${modDetail})` : mod;
+
+        let firstInvalid = null;
+        if (!name) {
+          showFieldError(nameEl, '주문자 성함을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = nameEl;
+        }
+        if (!isValidPhone(phone)) {
+          showFieldError(phoneEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+          if (!firstInvalid) firstInvalid = phoneEl;
+        }
+        if (!isValidEmail(email)) {
+          showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+          if (!firstInvalid) firstInvalid = emailEl;
+        }
+        if (mod !== '변경 없음 (기본 사양)' && !modDetail) {
+          showFieldError(modDetailEl, '변경 요청 내용을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = modDetailEl;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        const contact = email ? `${phone} / ${email}` : phone;
 
         try {
           const res = await fetch('/api/orders', {
@@ -1477,11 +1682,10 @@
           await loadOrdersFromNotion();
         } catch (err) {
           notice.textContent = '오더 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+          notice.classList.add('error');
           notice.style.display = 'block';
           return;
         }
-      } else {
-        notice.style.display = 'block';
       }
 
       event.target.reset();
@@ -1525,6 +1729,21 @@
 
     // Listen for hash changes (browser/mobile back & forward)
     window.addEventListener('hashchange', handleHashRoute);
+
+    // Clear inline field error as soon as user starts typing
+    document.addEventListener('input', (e) => {
+      if (e.target.closest('.form-group.has-error')) {
+        validateSingleField(e.target);
+      }
+    });
+
+    // Validate immediately when user leaves a field
+    document.addEventListener('blur', (e) => {
+      const target = e.target;
+      if (target && (target.matches('#form-inquiry input, #form-inquiry textarea, #form-order input, #form-order textarea'))) {
+        validateSingleField(target);
+      }
+    }, true);
 
     // Initialize view and sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
