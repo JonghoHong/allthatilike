@@ -85,6 +85,10 @@ export default async function handler(req, res) {
         return res.status(response.status).json({ error: errorText });
       }
 
+      const created = await response.json();
+      return res.status(201).json({ ok: true, id: orderId, pageId: created.id });
+    }
+
     // 3. PATCH: 관리자 모드 비밀번호 확인 및 제작 상태 변경하기
     if (req.method === 'PATCH') {
       const { pageId, status, password, verifyOnly } = req.body || {};
