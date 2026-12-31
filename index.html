@@ -595,7 +595,7 @@
       border-bottom: 1px solid #d0d0d0;
       padding: 4px 6px;
       font-size: 0.82rem;
-      width: 120px;
+      width: 140px;
       outline: none;
       font-family: inherit;
     }
@@ -886,7 +886,7 @@
             <button type="button" class="admin-toggle-btn" id="admin-toggle-btn" onclick="toggleAdminLoginBox()">관리자 모드</button>
           </div>
           <div class="admin-login-box" id="admin-login-box">
-            <input type="password" id="admin-pw-input" placeholder="비밀번호 (1234)" onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyAdminLogin();}">
+            <input type="password" id="admin-pw-input" placeholder="관리자 비밀번호" onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyAdminLogin();}">
             <button type="button" onclick="verifyAdminLogin()">확인</button>
           </div>
         </div>
@@ -1054,20 +1054,26 @@
       }
     }
 
-    // Order list state (starts with a sample entry for preview)
-    const orderList = [
-      {
-        id: 'ORD-01',
-        name: '김민수',
-        contact: '010-1234-5678',
-        product: 'F01 / Low Oak Coffee Table',
-        custom: '사이즈 변경',
-        status: '제작중'
-      }
-    ];
-
+    // Order list state synced with Notion via /api/orders
+    let orderList = [];
     let currentCategory = 'All';
     let isAdminMode = false;
+    let adminPasswordCache = '';
+
+    // Load live orders from Notion via /api/orders
+    async function loadOrdersFromNotion() {
+      try {
+        const res = await fetch('/api/orders');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.orders)) {
+          orderList = data.orders;
+          renderOrderCheckList();
+        }
+      } catch (err) {
+        console.info('Failed to load orders:', err);
+      }
+    }
 
     // Toggle Admin login box or log out if already in Admin mode
     function toggleAdminLoginBox() {
@@ -1076,6 +1082,7 @@
 
       if (isAdminMode) {
         isAdminMode = false;
+        adminPasswordCache = '';
         document.getElementById('admin-mode-label').style.display = 'none';
         document.getElementById('admin-toggle-btn').textContent = '관리자 모드';
         box.classList.remove('active');
@@ -1092,26 +1099,24 @@
       }
     }
 
-    // Verify Admin password (demo password: 1234)
+    // Enable Admin Mode (password is verified server-side on PATCH /api/orders)
     function verifyAdminLogin() {
       const input = document.getElementById('admin-pw-input');
       const notice = document.getElementById('notice-check');
+      const pw = input.value.trim();
 
-      if (input.value === '1234') {
-        isAdminMode = true;
-        input.value = '';
-        document.getElementById('admin-login-box').classList.remove('active');
-        document.getElementById('admin-mode-label').style.display = 'inline';
-        document.getElementById('admin-toggle-btn').textContent = '로그아웃';
-        notice.textContent = '관리자 모드로 전환되었습니다. 이제 제작 상태를 수정할 수 있습니다.';
-        notice.style.display = 'block';
-        setTimeout(() => { notice.style.display = 'none'; }, 4000);
-        renderOrderCheckList();
-      } else {
-        notice.textContent = '비밀번호가 일치하지 않습니다. (테스트 비밀번호: 1234)';
-        notice.style.display = 'block';
-        setTimeout(() => { notice.style.display = 'none'; }, 3000);
-      }
+      if (!pw) return;
+
+      adminPasswordCache = pw;
+      isAdminMode = true;
+      input.value = '';
+      document.getElementById('admin-login-box').classList.remove('active');
+      document.getElementById('admin-mode-label').style.display = 'inline';
+      document.getElementById('admin-toggle-btn').textContent = '로그아웃';
+      notice.textContent = '관리자 모드가 켜졌습니다. 제작 상태를 변경하면 비밀번호 검증 후 노션에 저장됩니다.';
+      notice.style.display = 'block';
+      setTimeout(() => { notice.style.display = 'none'; }, 4000);
+      renderOrderCheckList();
     }
 
     // Mask name (e.g., 김민수 -> 김*수, 홍길 -> 홍*)
@@ -1163,14 +1168,45 @@
       });
     }
 
-    // Update Order Status in Order Check Table
-    function updateOrderStatus(index, newStatus) {
-      if (!orderList[index]) return;
-      orderList[index].status = newStatus;
+    // Update Order Status in Notion via PATCH /api/orders
+    async function updateOrderStatus(index, newStatus) {
+      const order = orderList[index];
+      if (!order) return;
       const notice = document.getElementById('notice-check');
-      notice.textContent = `${maskName(orderList[index].name)}님의 [${orderList[index].product}] 상태가 [${newStatus}](으)로 변경되었습니다.`;
-      notice.style.display = 'block';
-      setTimeout(() => { notice.style.display = 'none'; }, 4000);
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pageId: order.pageId,
+            status: newStatus,
+            password: adminPasswordCache
+          })
+        });
+
+        if (res.status === 401) {
+          notice.textContent = '관리자 비밀번호가 일치하지 않습니다. 다시 로그인해 주세요.';
+          notice.style.display = 'block';
+          isAdminMode = false;
+          adminPasswordCache = '';
+          document.getElementById('admin-mode-label').style.display = 'none';
+          document.getElementById('admin-toggle-btn').textContent = '관리자 모드';
+          renderOrderCheckList();
+          return;
+        }
+
+        if (!res.ok) throw new Error('Update failed');
+
+        order.status = newStatus;
+        notice.textContent = `${maskName(order.name)}님의 [${order.product}] 상태가 [${newStatus}](으)로 노션에 저장되었습니다.`;
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 4000);
+      } catch (err) {
+        notice.textContent = '상태 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+        notice.style.display = 'block';
+        renderOrderCheckList();
+      }
     }
 
     // Render Gallery Grid
@@ -1181,7 +1217,6 @@
 
       let filtered = [];
       if (category === 'All') {
-        // Show only featured items on main page (2 Furniture + 2 Props)
         const featuredFurniture = products.filter(p => p.category === 'Furniture' && p.featured).slice(0, 2);
         const featuredProps = products.filter(p => p.category === 'Props' && p.featured).slice(0, 2);
         filtered = [...featuredFurniture, ...featuredProps];
@@ -1283,7 +1318,6 @@
 
       let filtered = products;
       if (productSelectId === 'ord-product') {
-        // Order form is strictly for Furniture
         filtered = products.filter(p => p.category === 'Furniture');
       } else {
         const categoryEl = document.getElementById(categorySelectId);
@@ -1328,13 +1362,6 @@
       if (!needsDetail) {
         detailInput.value = '';
       }
-    }
-
-    // Update progress status notice inside Order Confirmation panel
-    function updateOrderProgressNotice() {
-      const status = document.getElementById('ord-progress-status').value;
-      const notice = document.getElementById('order-progress-notice');
-      notice.textContent = `현재 상태가 [${status}](으)로 변경되었습니다.`;
     }
 
     // Navigate to Contact Inquiry with Auto-filled Category & Product
@@ -1398,15 +1425,14 @@
       document.getElementById('panel-check').classList.toggle('active', tabName === 'check');
 
       if (tabName === 'check') {
-        renderOrderCheckList();
+        loadOrdersFromNotion();
       }
     }
 
-    // Form Submission Simulation
-    function handleFormSubmit(event, type) {
+    // Form Submission (Order saves directly to Notion via POST /api/orders)
+    async function handleFormSubmit(event, type) {
       event.preventDefault();
       const notice = document.getElementById(`notice-${type}`);
-      notice.style.display = 'block';
 
       if (type === 'order') {
         const name = document.getElementById('ord-name').value;
@@ -1414,16 +1440,26 @@
         const product = document.getElementById('ord-product').value;
         const mod = document.getElementById('ord-mod').value;
         const modDetail = document.getElementById('ord-mod-detail').value.trim();
+        const custom = modDetail ? `${mod} (${modDetail})` : mod;
 
-        orderList.unshift({
-          id: `ORD-${String(orderList.length + 1).padStart(2, '0')}`,
-          name,
-          contact,
-          product,
-          custom: modDetail ? `${mod} (${modDetail})` : mod,
-          status: '결제 전'
-        });
-        renderOrderCheckList();
+        try {
+          const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, contact, product, custom })
+          });
+          if (!res.ok) throw new Error('Order save failed');
+
+          notice.textContent = '오더가 노션에 정상 접수되었습니다. [오더 확인] 탭에서 제작 상태를 확인하실 수 있습니다.';
+          notice.style.display = 'block';
+          await loadOrdersFromNotion();
+        } catch (err) {
+          notice.textContent = '오더 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+          notice.style.display = 'block';
+          return;
+        }
+      } else {
+        notice.style.display = 'block';
       }
 
       event.target.reset();
@@ -1468,7 +1504,7 @@
     // Listen for hash changes (browser/mobile back & forward)
     window.addEventListener('hashchange', handleHashRoute);
 
-    // Initialize view and product dropdowns on load, then sync live Notion data
+    // Initialize view and sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
       updateProductOptions('inq-category', 'inq-product');
       updateProductOptions(null, 'ord-product');
@@ -1476,6 +1512,7 @@
       renderOrderCheckList();
       handleHashRoute();
       loadProductsFromNotion();
+      loadOrdersFromNotion();
     });
   </script>
 </body>
