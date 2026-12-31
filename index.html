@@ -479,6 +479,23 @@
       font-weight: 400;
     }
 
+    .field-error {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #c93b2b;
+      display: none;
+    }
+
+    .field-error.active {
+      display: block;
+    }
+
+    .form-group.has-error input,
+    .form-group.has-error textarea,
+    .form-group.has-error select {
+      border-bottom-color: #c93b2b;
+    }
+
     .studio-info-item h4 {
       font-weight: 400;
       color: var(--text-sub);
@@ -1194,6 +1211,42 @@
       return custom.replace(/\s*\(.*\)\s*$/, '').trim() || custom;
     }
 
+    // Inline field error helpers
+    function showFieldError(inputEl, message) {
+      const group = inputEl.closest('.form-group');
+      if (!group) return;
+      group.classList.add('has-error');
+      let errEl = group.querySelector('.field-error');
+      if (!errEl) {
+        errEl = document.createElement('p');
+        errEl.className = 'field-error';
+        group.appendChild(errEl);
+      }
+      errEl.textContent = message;
+      errEl.classList.add('active');
+      inputEl.focus();
+    }
+
+    function clearFieldError(inputEl) {
+      const group = inputEl.closest('.form-group');
+      if (!group) return;
+      group.classList.remove('has-error');
+      const errEl = group.querySelector('.field-error');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.remove('active');
+      }
+    }
+
+    function clearAllFieldErrors(formEl) {
+      if (!formEl) return;
+      formEl.querySelectorAll('.form-group.has-error').forEach(g => g.classList.remove('has-error'));
+      formEl.querySelectorAll('.field-error.active').forEach(el => {
+        el.textContent = '';
+        el.classList.remove('active');
+      });
+    }
+
     // Render Order Check Table
     function renderOrderCheckList() {
       const tbody = document.getElementById('order-check-tbody');
@@ -1493,8 +1546,11 @@
     // Form Submission (Order saves directly to Notion via POST /api/orders)
     async function handleFormSubmit(event, type) {
       event.preventDefault();
+      const formEl = event.target;
       const notice = document.getElementById(`notice-${type}`);
       notice.classList.remove('error');
+      notice.style.display = 'none';
+      clearAllFieldErrors(formEl);
 
       if (type === 'inquiry') {
         const nameEl = document.getElementById('inq-name');
@@ -1507,32 +1563,25 @@
         const email = emailEl.value.trim();
         const message = msgEl.value.trim();
 
+        let firstInvalid = null;
         if (!name) {
-          notice.textContent = '성함을 입력해 주세요.';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          nameEl.focus();
-          return;
+          showFieldError(nameEl, '성함을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = nameEl;
         }
         if (!isValidPhone(phone)) {
-          notice.textContent = '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          phoneEl.focus();
-          return;
+          showFieldError(phoneEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+          if (!firstInvalid) firstInvalid = phoneEl;
         }
         if (!isValidEmail(email)) {
-          notice.textContent = '이메일 형식이 올바르지 않습니다. (예: example@email.com)';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          emailEl.focus();
-          return;
+          showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+          if (!firstInvalid) firstInvalid = emailEl;
         }
         if (!message) {
-          notice.textContent = '문의 내용을 입력해 주세요.';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          msgEl.focus();
+          showFieldError(msgEl, '문의 내용을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = msgEl;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
           return;
         }
 
@@ -1552,32 +1601,25 @@
         const modDetail = modDetailEl.value.trim();
         const custom = modDetail ? `${mod} (${modDetail})` : mod;
 
+        let firstInvalid = null;
         if (!name) {
-          notice.textContent = '주문자 성함을 입력해 주세요.';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          nameEl.focus();
-          return;
+          showFieldError(nameEl, '주문자 성함을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = nameEl;
         }
         if (!isValidPhone(phone)) {
-          notice.textContent = '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          phoneEl.focus();
-          return;
+          showFieldError(phoneEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+          if (!firstInvalid) firstInvalid = phoneEl;
         }
         if (!isValidEmail(email)) {
-          notice.textContent = '이메일 형식이 올바르지 않습니다. (예: example@email.com)';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          emailEl.focus();
-          return;
+          showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+          if (!firstInvalid) firstInvalid = emailEl;
         }
         if (mod !== '변경 없음 (기본 사양)' && !modDetail) {
-          notice.textContent = '변경 요청 내용을 입력해 주세요.';
-          notice.classList.add('error');
-          notice.style.display = 'block';
-          modDetailEl.focus();
+          showFieldError(modDetailEl, '변경 요청 내용을 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = modDetailEl;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
           return;
         }
 
@@ -1643,6 +1685,13 @@
 
     // Listen for hash changes (browser/mobile back & forward)
     window.addEventListener('hashchange', handleHashRoute);
+
+    // Clear inline field error as soon as user starts typing
+    document.addEventListener('input', (e) => {
+      if (e.target.closest('.form-group.has-error')) {
+        clearFieldError(e.target);
+      }
+    });
 
     // Initialize view and sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
