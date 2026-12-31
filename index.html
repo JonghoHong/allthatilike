@@ -1224,7 +1224,6 @@
       }
       errEl.textContent = message;
       errEl.classList.add('active');
-      inputEl.focus();
     }
 
     function clearFieldError(inputEl) {
@@ -1235,6 +1234,41 @@
       if (errEl) {
         errEl.textContent = '';
         errEl.classList.remove('active');
+      }
+    }
+
+    // Validate a single field immediately on blur or input
+    function validateSingleField(inputEl) {
+      const id = inputEl.id;
+      const val = inputEl.value.trim();
+
+      if (id === 'inq-phone' || id === 'ord-phone') {
+        if (!val) {
+          showFieldError(inputEl, '연락처를 입력해 주세요.');
+        } else if (!isValidPhone(val)) {
+          showFieldError(inputEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+        } else {
+          clearFieldError(inputEl);
+        }
+      } else if (id === 'inq-email' || id === 'ord-email') {
+        if (val && !isValidEmail(val)) {
+          showFieldError(inputEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+        } else {
+          clearFieldError(inputEl);
+        }
+      } else if (id === 'inq-name') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '성함을 입력해 주세요.');
+      } else if (id === 'ord-name') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '주문자 성함을 입력해 주세요.');
+      } else if (id === 'inq-message') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '문의 내용을 입력해 주세요.');
+      } else if (id === 'ord-mod-detail') {
+        const mod = document.getElementById('ord-mod')?.value;
+        if (mod && mod !== '변경 없음 (기본 사양)' && !val) {
+          showFieldError(inputEl, '변경 요청 내용을 입력해 주세요.');
+        } else {
+          clearFieldError(inputEl);
+        }
       }
     }
 
@@ -1689,9 +1723,17 @@
     // Clear inline field error as soon as user starts typing
     document.addEventListener('input', (e) => {
       if (e.target.closest('.form-group.has-error')) {
-        clearFieldError(e.target);
+        validateSingleField(e.target);
       }
     });
+
+    // Validate immediately when user leaves a field
+    document.addEventListener('blur', (e) => {
+      const target = e.target;
+      if (target && (target.matches('#form-inquiry input, #form-inquiry textarea, #form-order input, #form-order textarea'))) {
+        validateSingleField(target);
+      }
+    }, true);
 
     // Initialize view and sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
