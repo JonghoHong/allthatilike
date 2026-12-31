@@ -85,15 +85,15 @@ export default async function handler(req, res) {
         return res.status(response.status).json({ error: errorText });
       }
 
-      const created = await response.json();
-      return res.status(200).json({ ok: true, pageId: created.id, id: orderId });
-    }
-
-    // 3. PATCH: 관리자 모드에서 제작 상태 변경하기
+    // 3. PATCH: 관리자 모드 비밀번호 확인 및 제작 상태 변경하기
     if (req.method === 'PATCH') {
-      const { pageId, status, password } = req.body || {};
+      const { pageId, status, password, verifyOnly } = req.body || {};
       if (password !== adminPassword) {
         return res.status(401).json({ error: 'Invalid admin password.' });
+      }
+
+      if (verifyOnly) {
+        return res.status(200).json({ ok: true });
       }
 
       const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
