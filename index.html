@@ -148,45 +148,45 @@
     .img-wrapper {
       position: relative;
       overflow: hidden;
-    // Verify Admin password on server before enabling Admin Mode
-    async function verifyAdminLogin() {
-      const input = document.getElementById('admin-pw-input');
-      const notice = document.getElementById('notice-check');
-      const pw = input.value.trim();
+      background-color: #f4f4f4;
+      width: 100%;
+    }
 
-      if (!pw) return;
+    .img-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
+    }
 
-      try {
-        const res = await fetch('/api/orders', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: pw, verifyOnly: true })
-        });
+    /* Desktop hover effect only */
+    @media (hover: hover) {
+      .hover-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
 
-        if (res.status === 401) {
-          input.value = '';
-          notice.textContent = '비밀번호가 일치하지 않습니다.';
-          notice.style.display = 'block';
-          setTimeout(() => { notice.style.display = 'none'; }, 3000);
-          return;
-        }
+      .hover-overlay span {
+        color: #fff;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        background: rgba(26, 26, 26, 0.75);
+        padding: 6px 12px;
+      }
 
-        if (!res.ok) throw new Error('Verify failed');
+      .gallery-item:hover .img-wrapper img {
+        transform: scale(1.025);
+      }
 
-        adminPasswordCache = pw;
-        isAdminMode = true;
-        input.value = '';
-        document.getElementById('admin-login-box').classList.remove('active');
-        document.getElementById('admin-mode-label').style.display = 'inline';
-        document.getElementById('admin-toggle-btn').textContent = '로그아웃';
-        notice.textContent = '관리자 모드로 전환되었습니다. 이제 제작 상태를 수정할 수 있습니다.';
-        notice.style.display = 'block';
-        setTimeout(() => { notice.style.display = 'none'; }, 4000);
-        renderOrderCheckList();
-      } catch (err) {
-        notice.textContent = '확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
-        notice.style.display = 'block';
-        setTimeout(() => { notice.style.display = 'none'; }, 3000);
+      .gallery-item:hover .hover-overlay {
+        opacity: 1;
       }
     }
 
@@ -1099,24 +1099,46 @@
       }
     }
 
-    // Enable Admin Mode (password is verified server-side on PATCH /api/orders)
-    function verifyAdminLogin() {
+    // Verify Admin password on server before enabling Admin Mode
+    async function verifyAdminLogin() {
       const input = document.getElementById('admin-pw-input');
       const notice = document.getElementById('notice-check');
       const pw = input.value.trim();
 
       if (!pw) return;
 
-      adminPasswordCache = pw;
-      isAdminMode = true;
-      input.value = '';
-      document.getElementById('admin-login-box').classList.remove('active');
-      document.getElementById('admin-mode-label').style.display = 'inline';
-      document.getElementById('admin-toggle-btn').textContent = '로그아웃';
-      notice.textContent = '관리자 모드가 켜졌습니다. 제작 상태를 변경하면 비밀번호 검증 후 노션에 저장됩니다.';
-      notice.style.display = 'block';
-      setTimeout(() => { notice.style.display = 'none'; }, 4000);
-      renderOrderCheckList();
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw, verifyOnly: true })
+        });
+
+        if (res.status === 401) {
+          input.value = '';
+          notice.textContent = '비밀번호가 일치하지 않습니다.';
+          notice.style.display = 'block';
+          setTimeout(() => { notice.style.display = 'none'; }, 3000);
+          return;
+        }
+
+        if (!res.ok) throw new Error('Verify failed');
+
+        adminPasswordCache = pw;
+        isAdminMode = true;
+        input.value = '';
+        document.getElementById('admin-login-box').classList.remove('active');
+        document.getElementById('admin-mode-label').style.display = 'inline';
+        document.getElementById('admin-toggle-btn').textContent = '로그아웃';
+        notice.textContent = '관리자 모드로 전환되었습니다. 이제 제작 상태를 수정할 수 있습니다.';
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 4000);
+        renderOrderCheckList();
+      } catch (err) {
+        notice.textContent = '확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+        notice.style.display = 'block';
+        setTimeout(() => { notice.style.display = 'none'; }, 3000);
+      }
     }
 
     // Mask name (e.g., 김민수 -> 김*수, 홍길 -> 홍*)
