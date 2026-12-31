@@ -786,8 +786,12 @@
             <input type="text" id="inq-name" required placeholder="성함을 입력해 주세요">
           </div>
           <div class="form-group">
-            <label for="inq-contact">Contact (연락처 / 이메일 / 인스타 ID)</label>
-            <input type="text" id="inq-contact" required placeholder="답변 받으실 연락처를 남겨 주세요">
+            <label for="inq-phone">Phone (연락처 *필수)</label>
+            <input type="tel" id="inq-phone" required placeholder="010-1234-5678" maxlength="13" oninput="autoFormatPhone(this)">
+          </div>
+          <div class="form-group">
+            <label for="inq-email">Email (이메일 *선택)</label>
+            <input type="email" id="inq-email" placeholder="example@email.com">
           </div>
           <div class="form-group">
             <label for="inq-type">Inquiry Type (문의 유형)</label>
@@ -832,8 +836,12 @@
             <input type="text" id="ord-name" required placeholder="주문자 성함">
           </div>
           <div class="form-group">
-            <label for="ord-contact">Contact (연락처)</label>
-            <input type="text" id="ord-contact" required placeholder="전화번호 또는 이메일">
+            <label for="ord-phone">Phone (연락처 *필수)</label>
+            <input type="tel" id="ord-phone" required placeholder="010-1234-5678" maxlength="13" oninput="autoFormatPhone(this)">
+          </div>
+          <div class="form-group">
+            <label for="ord-email">Email (이메일 *선택)</label>
+            <input type="email" id="ord-email" placeholder="example@email.com">
           </div>
           <div class="form-group">
             <label for="ord-product">Furniture Product (가구 제품명)</label>
@@ -861,7 +869,8 @@
         <!-- Order Check Panel -->
         <div id="panel-check" class="form-panel">
           <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
-            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.
+            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.<br>
+            <span style="font-size: 0.8rem;">* 오더 내용 변경이나 취소는 <button type="button" onclick="switchCustomTab('inquiry')" style="text-decoration: underline; color: var(--text-main);">Inquiry (문의)</button> 탭으로 남겨 주세요.</span>
           </p>
           <div class="order-table-wrapper">
             <table class="order-table">
@@ -1156,6 +1165,40 @@
       return contact ? contact.slice(-4) : '----';
     }
 
+    // Auto-format Korean phone number with hyphens as user types
+    function autoFormatPhone(input) {
+      const nums = input.value.replace(/\D/g, '').slice(0, 11);
+      if (nums.startsWith('02')) {
+        if (nums.length <= 2) input.value = nums;
+        else if (nums.length <= 5) input.value = `${nums.slice(0, 2)}-${nums.slice(2)}`;
+        else if (nums.length <= 9) input.value = `${nums.slice(0, 2)}-${nums.slice(2, 5)}-${nums.slice(5)}`;
+        else input.value = `${nums.slice(0, 2)}-${nums.slice(2, 6)}-${nums.slice(6, 10)}`;
+      } else {
+        if (nums.length <= 3) input.value = nums;
+        else if (nums.length <= 6) input.value = `${nums.slice(0, 3)}-${nums.slice(3)}`;
+        else if (nums.length <= 10) input.value = `${nums.slice(0, 3)}-${nums.slice(3, 6)}-${nums.slice(6)}`;
+        else input.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7, 11)}`;
+      }
+    }
+
+    // Validate Korean phone format (e.g., 010-1234-5678, 02-123-4567)
+    function isValidPhone(phone) {
+      return /^(01[016789]|02|0[3-9][0-9])-\d{3,4}-\d{4}$/.test(phone.trim());
+    }
+
+    // Validate Email format (optional field: empty is valid)
+    function isValidEmail(email) {
+      const trimmed = email.trim();
+      if (!trimmed) return true;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    }
+
+    // Strip parenthetical detail text for public Order Check table
+    function getPublicCustomLabel(custom) {
+      if (!custom) return '변경 없음';
+      return custom.replace(/\s*\(.*\)\s*$/, '').trim() || custom;
+    }
+
     // Render Order Check Table
     function renderOrderCheckList() {
       const tbody = document.getElementById('order-check-tbody');
@@ -1171,6 +1214,7 @@
 
       orderList.forEach((order, index) => {
         const masked = `${maskName(order.name)} (${getLastFourDigits(order.contact)})`;
+        const publicCustom = getPublicCustomLabel(order.custom);
         const optionsHtml = statuses
           .map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`)
           .join('');
@@ -1183,7 +1227,7 @@
         tr.innerHTML = `
           <td>${masked}</td>
           <td>${order.product}</td>
-          <td>${order.custom}</td>
+          <td>${publicCustom}</td>
           <td>${statusCellHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1456,13 +1500,44 @@
       event.preventDefault();
       const notice = document.getElementById(`notice-${type}`);
 
-      if (type === 'order') {
-        const name = document.getElementById('ord-name').value;
-        const contact = document.getElementById('ord-contact').value;
+      if (type === 'inquiry') {
+        const phone = document.getElementById('inq-phone').value.trim();
+        const email = document.getElementById('inq-email').value.trim();
+
+        if (!isValidPhone(phone)) {
+          notice.textContent = '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)';
+          notice.style.display = 'block';
+          return;
+        }
+        if (!isValidEmail(email)) {
+          notice.textContent = '이메일 형식이 올바르지 않습니다. (예: example@email.com)';
+          notice.style.display = 'block';
+          return;
+        }
+
+        notice.textContent = '문의가 접수되었습니다. 확인 후 빠르게 답변드리겠습니다.';
+        notice.style.display = 'block';
+      } else if (type === 'order') {
+        const name = document.getElementById('ord-name').value.trim();
+        const phone = document.getElementById('ord-phone').value.trim();
+        const email = document.getElementById('ord-email').value.trim();
         const product = document.getElementById('ord-product').value;
         const mod = document.getElementById('ord-mod').value;
         const modDetail = document.getElementById('ord-mod-detail').value.trim();
         const custom = modDetail ? `${mod} (${modDetail})` : mod;
+
+        if (!isValidPhone(phone)) {
+          notice.textContent = '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)';
+          notice.style.display = 'block';
+          return;
+        }
+        if (!isValidEmail(email)) {
+          notice.textContent = '이메일 형식이 올바르지 않습니다. (예: example@email.com)';
+          notice.style.display = 'block';
+          return;
+        }
+
+        const contact = email ? `${phone} / ${email}` : phone;
 
         try {
           const res = await fetch('/api/orders', {
@@ -1480,8 +1555,6 @@
           notice.style.display = 'block';
           return;
         }
-      } else {
-        notice.style.display = 'block';
       }
 
       event.target.reset();
