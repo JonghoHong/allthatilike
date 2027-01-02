@@ -1290,7 +1290,7 @@
         <div class="studio-info">
           <div class="studio-info-item">
             <h4>Location</h4>
-            <p>경기도 성남시 성남대로 772번길 9-1, B1층 이매동 목공방</p>
+            <p>경기도 성남시 성남대로 772번길 9-1<br>B1층 이매동 목공방</p>
           </div>
           <div class="studio-info-item">
             <h4>Contact</h4>
@@ -1405,7 +1405,7 @@
         <div class="studio-info">
           <div class="studio-info-item">
             <h4>Location</h4>
-            <p>경기도 성남시 성남대로 772번길 9-1, B1층 이매동 목공방</p>
+            <p>경기도 성남시 성남대로 772번길 9-1<br>B1층 이매동 목공방</p>
           </div>
           <div class="studio-info-item">
             <h4>Contact</h4>
@@ -1998,7 +1998,7 @@
         filtered = products.filter(p => p.featured);
         if (moreLinks) moreLinks.style.display = 'flex';
       } else {
-        filtered = products.filter(p => p.category === category);
+        filtered = products.filter(p => p.featured && p.category === category);
         if (moreLinks) moreLinks.style.display = 'none';
       }
 
@@ -2187,8 +2187,8 @@
         : 'Furniture';
 
       const list = selectedCategory === 'All'
-        ? products
-        : products.filter(p => p.category === selectedCategory);
+        ? products.filter(p => p.featured)
+        : products.filter(p => p.featured && p.category === selectedCategory);
 
       const currentVal = productSelect.value;
       productSelect.innerHTML = '';
@@ -2514,7 +2514,7 @@
           btn.classList.toggle('active', btn.dataset.target === 'About');
         });
         showSection('view-about');
-      } else if (hash && products.some(p => p.id === hash)) {
+      } else if (hash && products.some(p => p.id === hash && p.featured)) {
         openDetail(hash);
       } else {
         document.querySelectorAll('.nav-btn').forEach(btn => {
