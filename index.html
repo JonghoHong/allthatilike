@@ -75,6 +75,12 @@
       cursor: pointer;
     }
 
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
     nav ul {
       list-style: none;
       display: flex;
@@ -103,6 +109,31 @@
       width: 100%;
       height: 1px;
       background-color: var(--text-main);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 14px;
+      background-color: #dcdcdc;
+    }
+
+    .nav-sns {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-sns a {
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .nav-sns a:hover {
+      color: var(--text-main);
+      transform: translateY(-1px);
     }
 
     /* Main Container */
@@ -266,6 +297,90 @@
       width: 100%;
       display: block;
       background: #f4f4f4;
+    }
+
+    /* Main Image Slider (Carousel) */
+    .main-slider {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #f4f4f4;
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .slider-slide {
+      min-width: 100%;
+      flex-shrink: 0;
+    }
+
+    .slider-slide img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      background: #f4f4f4;
+    }
+
+    .main-single-img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      background: #f4f4f4;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: background 0.2s;
+      z-index: 2;
+    }
+
+    .slider-btn:hover {
+      background: #ffffff;
+    }
+
+    .slider-btn.prev { left: 14px; }
+    .slider-btn.next { right: 14px; }
+
+    .slider-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .slider-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(26, 26, 26, 0.15);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .slider-dot.active {
+      background: #1a1a1a;
+      transform: scale(1.15);
     }
 
     .detail-info {
@@ -822,6 +937,15 @@
         padding: 20px;
       }
 
+      .nav-right {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .nav-divider {
+        display: none;
+      }
+
       nav ul {
         gap: 16px;
         font-size: 0.82rem;
@@ -875,16 +999,34 @@
   <header>
     <div class="nav-container">
       <div class="logo" onclick="navigateTo('All')">allthatilike.</div>
-      <nav>
-        <ul>
-          <li><button class="nav-btn active" data-target="All">All</button></li>
-          <li><button class="nav-btn" data-target="Furniture">Furniture</button></li>
-          <li><button class="nav-btn" data-target="Props">Props</button></li>
-          <li><button class="nav-btn" data-target="Inquiry">Inquiry</button></li>
-          <li><button class="nav-btn" data-target="Order">Order</button></li>
-          <li><button class="nav-btn" data-target="About">About</button></li>
-        </ul>
-      </nav>
+      <div class="nav-right">
+        <nav>
+          <ul>
+            <li><button class="nav-btn active" data-target="All">All</button></li>
+            <li><button class="nav-btn" data-target="Furniture">Furniture</button></li>
+            <li><button class="nav-btn" data-target="Props">Props</button></li>
+            <li><button class="nav-btn" data-target="Inquiry">Inquiry</button></li>
+            <li><button class="nav-btn" data-target="Order">Order</button></li>
+            <li><button class="nav-btn" data-target="About">About</button></li>
+          </ul>
+        </nav>
+        <div class="nav-divider" aria-hidden="true"></div>
+        <div class="nav-sns">
+          <a href="https://instagram.com/atil.official" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram (@atil.official)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+          <a href="https://www.youtube.com/@AllthatilikeStudio" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube (@AllthatilikeStudio)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+              <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+            </svg>
+          </a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -1158,7 +1300,7 @@
     </div>
     <div class="footer-links">
       <a href="https://instagram.com/atil.official" target="_blank" rel="noopener">Instagram @atil.official ↗</a>
-      <a href="https://youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
+      <a href="https://www.youtube.com/@AllthatilikeStudio" target="_blank" rel="noopener">YouTube @AllthatilikeStudio ↗</a>
     </div>
   </footer>
 
@@ -1171,9 +1313,13 @@
         title: 'Low Oak Coffee Table',
         layout: 'layout-wide',
         image: 'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Low+Oak+Coffee+Table',
+        images: [
+          'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Main+View+01',
+          'https://placehold.co/1000x680/eae6df/777777?text=F01+Main+View+02'
+        ],
         detailImages: [
-          'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Main+View',
-          'https://placehold.co/1000x680/eae6df/777777?text=F01+Detail+Cut'
+          'https://placehold.co/1000x680/f2f0ec/777777?text=F01+Detail+Cut+01',
+          'https://placehold.co/1000x680/eae6df/777777?text=F01+Detail+Cut+02'
         ],
         size: 'W 1100 × D 550 × H 330 mm',
         material: 'White Oak (화이트 오크)',
@@ -1189,6 +1335,7 @@
         title: 'Small Glass Cabinet',
         layout: 'layout-tall-right',
         image: 'https://placehold.co/600x780/edeae4/777777?text=F02+Small+Glass+Cabinet',
+        images: ['https://placehold.co/600x780/edeae4/777777?text=F02+Small+Glass+Cabinet'],
         detailImages: ['https://placehold.co/800x1000/edeae4/777777?text=F02+Front+View'],
         size: 'W 450 × D 300 × H 620 mm',
         material: 'White Oak, Clear Glass',
@@ -1204,6 +1351,7 @@
         title: 'Curved Bench',
         layout: 'layout-center-small',
         image: 'https://placehold.co/900x560/f2f0ec/777777?text=F03+Curved+Bench',
+        images: ['https://placehold.co/900x560/f2f0ec/777777?text=F03+Curved+Bench'],
         detailImages: ['https://placehold.co/900x560/f2f0ec/777777?text=F03+Bench+View'],
         size: 'W 1050 × D 380 × H 420 mm',
         material: 'White Oak, Linen Cushion',
@@ -1219,6 +1367,7 @@
         title: 'Wooden Objects & Coasters',
         layout: 'layout-right-wide',
         image: 'https://placehold.co/800x600/e9e6e0/777777?text=P01+Wooden+Objects+%26+Coasters',
+        images: ['https://placehold.co/800x600/e9e6e0/777777?text=P01+Wooden+Objects+%26+Coasters'],
         detailImages: ['https://placehold.co/900x600/e9e6e0/777777?text=P01+Props+Detail'],
         size: 'Coaster 100 × 100 mm / Tray 240 × 130 mm',
         material: 'Walnut & White Oak',
@@ -1235,6 +1384,7 @@
         title: 'Minimal Wooden Tray',
         layout: 'layout-center-small',
         image: 'https://placehold.co/900x560/ece9e3/777777?text=P02+Minimal+Wooden+Tray',
+        images: ['https://placehold.co/900x560/ece9e3/777777?text=P02+Minimal+Wooden+Tray'],
         detailImages: ['https://placehold.co/900x560/ece9e3/777777?text=P02+Tray+Detail'],
         size: 'W 320 × D 180 × H 25 mm',
         material: 'White Oak',
@@ -1252,13 +1402,18 @@
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data.products) && data.products.length > 0) {
-          products = data.products.map(p => ({
-            ...p,
-            image: p.image || `https://placehold.co/900x600/f2f0ec/777777?text=${encodeURIComponent(p.id + ' ' + p.title)}`,
-            detailImages: (p.detailImages && p.detailImages.length > 0)
-              ? p.detailImages
-              : [p.image || `https://placehold.co/900x600/f2f0ec/777777?text=${encodeURIComponent(p.id + ' ' + p.title)}`]
-          }));
+          products = data.products.map(p => {
+            const fallback = `https://placehold.co/900x600/f2f0ec/777777?text=${encodeURIComponent(p.id + ' ' + p.title)}`;
+            const mainImgs = Array.isArray(p.images) && p.images.length > 0
+              ? p.images
+              : [p.image || fallback];
+            return {
+              ...p,
+              image: mainImgs[0],
+              images: mainImgs,
+              detailImages: Array.isArray(p.detailImages) ? p.detailImages : []
+            };
+          });
           updateProductOptions('inq-category', 'inq-product');
           updateProductOptions(null, 'ord-product');
           handleHashRoute();
@@ -1275,6 +1430,8 @@
     let currentCategory = 'All';
     let isAdminMode = false;
     let adminPasswordCache = '';
+    let currentSlideIndex = 0;
+    let currentSlideCount = 0;
 
     async function loadOrdersFromNotion() {
       try {
@@ -1698,12 +1855,51 @@
       });
     }
 
+    function goToSlide(index) {
+      if (currentSlideCount <= 1) return;
+      currentSlideIndex = (index + currentSlideCount) % currentSlideCount;
+      const track = document.getElementById('main-slider-track');
+      if (track) {
+        track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      }
+      document.querySelectorAll('.slider-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlideIndex);
+      });
+    }
+
+    function moveSlide(step) {
+      goToSlide(currentSlideIndex + step);
+    }
+
     function openDetail(id) {
       const product = products.find(p => p.id === id);
       if (!product) return;
 
       const container = document.getElementById('detail-container');
-      const imagesHtml = product.detailImages.map(src => `<img src="${src}" alt="${product.title}">`).join('');
+      const mainImages = Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : (product.image ? [product.image] : []);
+      const detailImages = Array.isArray(product.detailImages) ? product.detailImages : [];
+
+      currentSlideIndex = 0;
+      currentSlideCount = mainImages.length;
+
+      const sliderHtml = mainImages.length > 1
+        ? `
+          <div class="main-slider">
+            <div class="slider-track" id="main-slider-track">
+              ${mainImages.map(src => `<div class="slider-slide"><img src="${src}" alt="${product.title}"></div>`).join('')}
+            </div>
+            <button type="button" class="slider-btn prev" aria-label="이전 사진" onclick="moveSlide(-1)">‹</button>
+            <button type="button" class="slider-btn next" aria-label="다음 사진" onclick="moveSlide(1)">›</button>
+            <div class="slider-dots">
+              ${mainImages.map((_, i) => `<button type="button" class="slider-dot ${i === 0 ? 'active' : ''}" aria-label="${i + 1}번 사진" onclick="goToSlide(${i})"></button>`).join('')}
+            </div>
+          </div>
+        `
+        : mainImages.map(src => `<img class="main-single-img" src="${src}" alt="${product.title}">`).join('');
+
+      const detailImagesHtml = detailImages.map(src => `<img src="${src}" alt="${product.title} 상세 이미지">`).join('');
       const deliveryInfo = product.category === 'Furniture'
         ? '수도권(서울·경기·인천) 배송만 가능'
         : '전국 택배 발송';
@@ -1723,7 +1919,10 @@
         `;
 
       container.innerHTML = `
-        <div class="detail-images">${imagesHtml}</div>
+        <div class="detail-images">
+          ${sliderHtml}
+          ${detailImagesHtml}
+        </div>
         <div class="detail-info">
           <div class="detail-code">${product.id} / ${product.category}</div>
           <h1 class="detail-title">${product.title}</h1>
