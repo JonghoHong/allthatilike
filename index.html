@@ -17,6 +17,7 @@
       --text-main: #1a1a1a;
       --text-sub: #767676;
       --border-light: #e5e5e5;
+      --accent-color: #c24e2b;
       --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
 
@@ -107,8 +108,8 @@
       left: 0;
       bottom: 0;
       width: 100%;
-      height: 1px;
-      background-color: var(--text-main);
+      height: 1.5px;
+      background-color: var(--accent-color);
     }
 
     .nav-divider {
@@ -398,7 +399,8 @@
     }
 
     .slider-dot.active {
-      background: #1a1a1a;
+      background: var(--accent-color);
+      border-color: var(--accent-color);
       transform: scale(1.15);
     }
 
@@ -515,12 +517,31 @@
 
     .btn-primary {
       display: inline-block;
-      background-color: var(--text-main);
+      background-color: var(--accent-color);
       color: #fff;
       padding: 14px 32px;
       font-size: 0.9rem;
       letter-spacing: 0.03em;
       transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background-color: transparent;
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      padding: 13px 32px;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(194, 78, 43, 0.08);
     }
 
     .btn-primary:hover {
@@ -582,7 +603,7 @@
       bottom: -1px;
       width: 100%;
       height: 1.5px;
-      background-color: var(--text-main);
+      background-color: var(--accent-color);
     }
 
     .form-panel {
@@ -645,15 +666,15 @@
     .btn-address-search {
       padding: 8px 14px;
       font-size: 0.8rem;
-      border: 1px solid var(--text-main);
-      color: var(--text-main);
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
       background: transparent;
       white-space: nowrap;
       transition: background-color 0.2s, color 0.2s;
     }
 
     .btn-address-search:hover {
-      background-color: var(--text-main);
+      background-color: var(--accent-color);
       color: #fff;
     }
 
@@ -790,7 +811,7 @@
     .inquiry-pw-row button {
       font-size: 0.8rem;
       padding: 6px 14px;
-      background: var(--text-main);
+      background: var(--accent-color);
       color: #fff;
     }
 
@@ -851,9 +872,9 @@
     }
 
     .order-status-badge.done {
-      background-color: var(--text-main);
+      background-color: var(--accent-color);
       color: #fff;
-      border-color: var(--text-main);
+      border-color: var(--accent-color);
     }
 
     .admin-bar {
@@ -906,8 +927,8 @@
     .admin-login-box button {
       font-size: 0.78rem;
       padding: 4px 10px;
-      border: 1px solid var(--text-main);
-      background: var(--text-main);
+      border: 1px solid var(--accent-color);
+      background: var(--accent-color);
       color: #fff;
     }
 
@@ -1139,6 +1160,91 @@
         padding: 30px 20px;
       }
     }
+
+    /* Brand Home / Landing View */
+    #view-home {
+      margin: -60px -40px -120px;
+      width: calc(100% + 80px);
+    }
+
+    .home-hero {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+      margin-bottom: 0;
+      background-color: #c24e2b;
+      overflow: hidden;
+    }
+
+    .home-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+      will-change: filter, opacity, transform;
+    }
+
+    .home-statement {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      padding: 120px 24px 160px;
+      background: transparent;
+    }
+
+    .home-statement h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.6rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .home-statement p {
+      max-width: 680px;
+      margin: 0 auto 36px;
+      font-size: 0.96rem;
+      color: #4a4a4a;
+      line-height: 1.9;
+      word-break: keep-all;
+    }
+
+    .home-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      #view-home {
+        margin: -32px -20px -80px;
+        width: calc(100% + 40px);
+      }
+
+      .home-hero {
+        top: 0;
+        height: 100vh;
+        margin-bottom: 0;
+      }
+
+      .home-statement {
+        padding: 80px 20px 120px;
+      }
+
+      .home-statement h1 {
+        font-size: 2.1rem;
+      }
+
+      .home-statement p {
+        font-size: 0.9rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1146,11 +1252,11 @@
   <!-- Header -->
   <header>
     <div class="nav-container">
-      <div class="logo" onclick="navigateTo('All')">allthatilike.</div>
+      <div class="logo" onclick="navigateTo('Home')">allthatilike.</div>
       <div class="nav-right">
         <nav>
           <ul>
-            <li><button class="nav-btn active" data-target="All">All</button></li>
+            <li><button class="nav-btn" data-target="All">All</button></li>
             <li><button class="nav-btn" data-target="Furniture">Furniture</button></li>
             <li><button class="nav-btn" data-target="Props">Props</button></li>
             <li><button class="nav-btn" data-target="Inquiry">Inquiry</button></li>
@@ -1179,8 +1285,26 @@
   </header>
 
   <main>
+    <!-- 0. Home / Brand Landing View -->
+    <section id="view-home" class="view-section active">
+      <div class="home-hero">
+        <img src="https://placehold.co/1600x900/c24e2b/ffffff?text=allthatilike.+Main+Brand+Image" alt="allthatilike. 대표 브랜드 이미지">
+      </div>
+      <div class="home-statement">
+        <h1>allthatilike.</h1>
+        <p>
+          좋아하는 형태와 질감, 일상에 자연스럽게 스며드는 물건들을 만듭니다.<br>
+          원목 본연의 결을 살려 오래도록 곁에 둘 수 있는 가구와 소품을 작업합니다.
+        </p>
+        <div class="home-actions">
+          <button type="button" class="btn-primary" onclick="navigateTo('All')">View Collection →</button>
+          <button type="button" class="btn-secondary" onclick="navigateTo('About')">About Studio</button>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. Gallery View (All / Furniture / Props) -->
-    <section id="view-gallery" class="view-section active">
+    <section id="view-gallery" class="view-section">
       <div class="gallery-grid" id="gallery-container">
         <!-- Rendered by JS -->
       </div>
@@ -2262,9 +2386,14 @@
     }
 
     function navigateTo(target) {
-      if (target === 'All' || target === 'Furniture' || target === 'Props') {
-        currentCategory = target;
+      if (target === 'Home') {
         window.location.hash = '';
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        showSection('view-home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (target === 'All' || target === 'Furniture' || target === 'Props') {
+        currentCategory = target;
+        window.location.hash = target.toLowerCase();
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.target === target);
         });
@@ -2499,7 +2628,15 @@
 
     function handleHashRoute() {
       const hash = window.location.hash.replace('#', '');
-      if (hash === 'inquiry' || hash === 'contact') {
+      if (hash === 'all' || hash === 'furniture' || hash === 'props') {
+        const target = hash === 'all' ? 'All' : (hash === 'furniture' ? 'Furniture' : 'Props');
+        currentCategory = target;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === target);
+        });
+        renderGallery(target);
+        showSection('view-gallery');
+      } else if (hash === 'inquiry' || hash === 'contact') {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.target === 'Inquiry');
         });
@@ -2517,11 +2654,8 @@
       } else if (hash && products.some(p => p.id === hash && p.featured)) {
         openDetail(hash);
       } else {
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.target === currentCategory);
-        });
-        renderGallery(currentCategory);
-        showSection('view-gallery');
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        showSection('view-home');
       }
     }
 
@@ -2555,6 +2689,23 @@
       loadOrdersFromNotion();
       loadInquiriesFromNotion();
     });
+
+    // Home Hero Scroll Blur Effect
+    window.addEventListener('scroll', () => {
+      const homeView = document.getElementById('view-home');
+      const heroImg = document.querySelector('#view-home .home-hero img');
+      if (!homeView || !homeView.classList.contains('active') || !heroImg) return;
+
+      const scrollY = window.scrollY || window.pageYOffset;
+      const progress = Math.min(Math.max(scrollY / 420, 0), 1);
+      const blurPx = (progress * 14).toFixed(2);
+      const opacity = (1 - progress * 0.55).toFixed(3);
+      const scale = (1 + progress * 0.04).toFixed(3);
+
+      heroImg.style.filter = `blur(${blurPx}px)`;
+      heroImg.style.opacity = opacity;
+      heroImg.style.transform = `scale(${scale})`;
+    }, { passive: true });
   </script>
 </body>
 </html>
