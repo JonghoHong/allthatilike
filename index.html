@@ -1375,8 +1375,8 @@
 
       let filtered = [];
       if (category === 'All') {
-        const featuredFurniture = products.filter(p => p.category === 'Furniture' && p.featured).slice(0, 2);
-        const featuredProps = products.filter(p => p.category === 'Props' && p.featured).slice(0, 2);
+        const featuredFurniture = products.filter(p => p.category === 'Furniture' && p.featured);
+        const featuredProps = products.filter(p => p.category === 'Props' && p.featured);
         filtered = [...featuredFurniture, ...featuredProps];
         if (moreLinks) moreLinks.style.display = 'flex';
       } else {
