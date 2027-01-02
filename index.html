@@ -1386,7 +1386,7 @@
 
       filtered.forEach((item, index) => {
         const el = document.createElement('article');
-        const layoutClass = ['layout-wide', 'layout-tall-right', 'layout-center-small', 'layout-right-wide'][index % 4];
+        const layoutClass = item.layout || ['layout-wide', 'layout-tall-right', 'layout-center-small', 'layout-right-wide'][index % 4];
         el.className = `gallery-item ${layoutClass}`;
         el.onclick = () => {
           window.location.hash = item.id;
