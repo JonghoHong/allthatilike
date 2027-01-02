@@ -72,6 +72,7 @@ export default async function handler(req, res) {
         material: getText(props.material),
         finish: getText(props.finish),
         leadTime: getText(props.leadTime),
+        delivery: getText(props.delivery),
         storeUrl: getText(props.storeUrl),
         description: getText(props.description),
         story: getText(props.story)
