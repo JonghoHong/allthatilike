@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Kakao (Daum) Postcode API -->
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   
   <style>
     :root {
@@ -462,6 +464,44 @@
     .form-group textarea {
       resize: vertical;
       min-height: 90px;
+    }
+
+    .address-search-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .address-search-row input {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .btn-address-search {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border: 1px solid var(--text-main);
+      color: var(--text-main);
+      background: transparent;
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-address-search:hover {
+      background-color: var(--text-main);
+      color: #fff;
+    }
+
+    .delivery-area-notice {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #c93b2b;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .delivery-area-notice.active {
+      display: block;
     }
 
     .form-notice {
@@ -1003,7 +1043,15 @@
           </div>
           <div class="form-group">
             <label for="ord-address">Address (배송지 주소 *수도권 배송만 가능)</label>
-            <input type="text" id="ord-address" required placeholder="서울·경기·인천 등 받으실 주소를 입력해 주세요">
+            <div class="address-search-row">
+              <input type="text" id="ord-address" required readonly placeholder="주소 검색 버튼을 눌러 선택해 주세요" onclick="openAddressSearch()">
+              <button type="button" class="btn-address-search" onclick="openAddressSearch()">주소 검색</button>
+            </div>
+            <input type="hidden" id="ord-postcode">
+            <input type="text" id="ord-address-detail" placeholder="상세 주소 (동·호수 등)" style="margin-top: 12px;">
+            <p class="delivery-area-notice" id="delivery-area-notice">
+              * 현재 가구는 수도권(서울·경기·인천) 배송만 가능합니다. 타 지역 배송은 <button type="button" onclick="navigateTo('Inquiry')" style="text-decoration: underline; color: inherit;">Inquiry(문의)</button>로 별도 문의해 주세요.
+            </p>
           </div>
           <div class="form-group">
             <label for="ord-product">Furniture Product (가구 제품명)</label>
@@ -1523,7 +1571,7 @@
       } else if (id === 'ord-name') {
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '주문자 성함을 입력해 주세요.');
       } else if (id === 'ord-address') {
-        val ? clearFieldError(inputEl) : showFieldError(inputEl, '배송지 주소를 입력해 주세요.');
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '배송지 주소를 선택해 주세요.');
       } else if (id === 'inq-message') {
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '문의 내용을 입력해 주세요.');
       } else if (id === 'ord-mod-detail') {
@@ -1607,7 +1655,7 @@
         if (!res.ok) throw new Error('Update failed');
 
         order.status = newStatus;
-        notice.textContent = `${maskName(order.name)}님의 [${order.product}] 상태가 [${newStatus}](으)로 노션에 저장되었습니다.`;
+        notice.textContent = `${maskName(order.name)}님의 [${order.product}] 상태가 [${newStatus}](으)로 변경되었습니다.`;
         notice.style.display = 'block';
         setTimeout(() => { notice.style.display = 'none'; }, 4000);
       } catch (err) {
@@ -1767,6 +1815,38 @@
       if (!needsDetail) detailInput.value = '';
     }
 
+    // Kakao (Daum) Postcode Search
+    function openAddressSearch() {
+      if (typeof daum === 'undefined' || !daum.Postcode) {
+        alert('주소 검색 서비스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      new daum.Postcode({
+        oncomplete: function (data) {
+          const fullAddr = data.roadAddress || data.jibunAddress || '';
+          const addressEl = document.getElementById('ord-address');
+          const postcodeEl = document.getElementById('ord-postcode');
+          const detailEl = document.getElementById('ord-address-detail');
+          const noticeEl = document.getElementById('delivery-area-notice');
+
+          if (postcodeEl) postcodeEl.value = data.zonecode || '';
+          if (addressEl) {
+            addressEl.value = fullAddr;
+            clearFieldError(addressEl);
+          }
+
+          // Check if the selected address is in Seoul, Gyeonggi, or Incheon
+          const isMetro = /^(서울|경기|인천)/.test(data.sido || fullAddr);
+          if (noticeEl) {
+            noticeEl.classList.toggle('active', !isMetro);
+          }
+
+          if (detailEl) detailEl.focus();
+        }
+      }).open();
+    }
+
     function goToInquiryWithProduct(productName) {
       navigateTo('Inquiry');
       switchInquiryTab('write');
@@ -1915,12 +1995,19 @@
         const phoneEl = document.getElementById('ord-phone');
         const emailEl = document.getElementById('ord-email');
         const addressEl = document.getElementById('ord-address');
+        const postcodeEl = document.getElementById('ord-postcode');
+        const addressDetailEl = document.getElementById('ord-address-detail');
         const modDetailEl = document.getElementById('ord-mod-detail');
 
         const name = nameEl.value.trim();
         const phone = phoneEl.value.trim();
         const email = emailEl.value.trim();
-        const address = addressEl.value.trim();
+        const baseAddress = addressEl.value.trim();
+        const postcode = postcodeEl ? postcodeEl.value.trim() : '';
+        const addressDetail = addressDetailEl ? addressDetailEl.value.trim() : '';
+        const address = baseAddress
+          ? `${postcode ? `(${postcode}) ` : ''}${baseAddress}${addressDetail ? ` ${addressDetail}` : ''}`
+          : '';
         const product = document.getElementById('ord-product').value;
         const mod = document.getElementById('ord-mod').value;
         const modDetail = modDetailEl.value.trim();
@@ -1939,8 +2026,8 @@
           showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
           if (!firstInvalid) firstInvalid = emailEl;
         }
-        if (!address) {
-          showFieldError(addressEl, '배송지 주소를 입력해 주세요.');
+        if (!baseAddress) {
+          showFieldError(addressEl, '배송지 주소를 선택해 주세요.');
           if (!firstInvalid) firstInvalid = addressEl;
         }
         if (mod !== '변경 없음 (기본 사양)' && !modDetail) {
@@ -1962,7 +2049,7 @@
           });
           if (!res.ok) throw new Error('Order save failed');
 
-          notice.textContent = '오더가 노션에 정상 접수되었습니다. [오더 확인] 탭에서 제작 상태를 확인하실 수 있습니다.';
+          notice.textContent = '오더가 정상 접수되었습니다. [오더 확인] 탭에서 제작 상태를 확인하실 수 있습니다.';
           notice.style.display = 'block';
           await loadOrdersFromNotion();
         } catch (err) {
@@ -1979,6 +2066,10 @@
       } else {
         updateProductOptions(null, 'ord-product');
         toggleModificationDetail();
+        const postcodeEl = document.getElementById('ord-postcode');
+        const noticeEl = document.getElementById('delivery-area-notice');
+        if (postcodeEl) postcodeEl.value = '';
+        if (noticeEl) noticeEl.classList.remove('active');
       }
       setTimeout(() => { notice.style.display = 'none'; }, 5000);
     }
