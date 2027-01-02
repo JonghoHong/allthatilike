@@ -321,23 +321,30 @@
     }
 
     .slider-slide {
+      flex: 0 0 100%;
+      width: 100%;
       min-width: 100%;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f4f4;
     }
 
     .slider-slide img {
       width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
+      height: auto;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
       background: #f4f4f4;
     }
 
     .main-single-img {
       width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
+      height: auto;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
       background: #f4f4f4;
     }
 
