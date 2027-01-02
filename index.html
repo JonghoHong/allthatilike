@@ -589,6 +589,12 @@
       color: #fff;
     }
 
+    .inquiry-meta-date {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
     .inquiry-detail-content {
       font-size: 0.88rem;
       line-height: 1.75;
@@ -741,9 +747,17 @@
       border-top: 1px solid #f0f0f0;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 24px;
       font-size: 0.8rem;
       color: var(--text-sub);
+    }
+
+    .footer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1.6;
     }
 
     .footer-links {
@@ -809,7 +823,7 @@
 
       footer {
         flex-direction: column;
-        gap: 12px;
+        gap: 16px;
         padding: 30px 20px;
       }
     }
@@ -915,7 +929,7 @@
             <label for="inq-message">Message (문의 내용)</label>
             <textarea id="inq-message" required placeholder="사이즈 변경, 제작 기간 등 궁금하신 내용을 자유롭게 적어 주세요."></textarea>
           </div>
-          <button type="submit" class="btn-primary">Submit Inquiry</button>
+          <button type="submit" class="btn-primary">Submit Inquiry (문의 접수)</button>
           <p class="form-notice" id="notice-inquiry">문의가 접수되었습니다. [문의 확인] 탭에서 비밀번호 입력 후 답변을 확인하실 수 있습니다.</p>
         </form>
 
@@ -931,7 +945,7 @@
                   <th>작성자</th>
                   <th>유형</th>
                   <th>제품명</th>
-                  <th>날짜</th>
+                  <th>문의일</th>
                   <th>상태</th>
                 </tr>
               </thead>
@@ -946,15 +960,15 @@
         <div class="studio-info">
           <div class="studio-info-item">
             <h4>Location</h4>
-            <p>경기도 수원시 영통구<br>(예약제 방문)</p>
+            <p>경기도 성남시 성남대로 772번길 9-1<br>B1층 이매동 목공방</p>
           </div>
           <div class="studio-info-item">
             <h4>Contact</h4>
-            <p>hello@allthatilike.com<br>010-0000-0000</p>
+            <p>allthatilike@naver.com</p>
           </div>
           <div class="studio-info-item">
             <h4>SNS</h4>
-            <a href="https://instagram.com" target="_blank" rel="noopener">@allthatilike ↗</a>
+            <a href="https://instagram.com/atil.official" target="_blank" rel="noopener">@atil.official ↗</a>
           </div>
         </div>
       </div>
@@ -988,6 +1002,10 @@
             <input type="email" id="ord-email" placeholder="example@email.com">
           </div>
           <div class="form-group">
+            <label for="ord-address">Address (배송지 주소 *수도권 배송만 가능)</label>
+            <input type="text" id="ord-address" required placeholder="서울·경기·인천 등 받으실 주소를 입력해 주세요">
+          </div>
+          <div class="form-group">
             <label for="ord-product">Furniture Product (가구 제품명)</label>
             <select id="ord-product" required>
               <!-- Populated dynamically with Furniture items by JS -->
@@ -1013,7 +1031,7 @@
         <!-- Order Check Panel -->
         <div id="panel-check" class="form-panel">
           <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
-            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.<br>
+            접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다. (배송지 주소는 공개되지 않습니다.)<br>
             <span style="font-size: 0.8rem;">* 오더 내용 변경이나 취소는 <button type="button" onclick="navigateTo('Inquiry')" style="text-decoration: underline; color: var(--text-main);">Inquiry (문의)</button> 메뉴로 남겨 주세요.</span>
           </p>
           <div class="order-table-wrapper">
@@ -1023,6 +1041,7 @@
                   <th>주문자</th>
                   <th>제품명</th>
                   <th>커스텀 여부</th>
+                  <th>접수일</th>
                   <th>제작 상태</th>
                 </tr>
               </thead>
@@ -1048,15 +1067,15 @@
         <div class="studio-info">
           <div class="studio-info-item">
             <h4>Location</h4>
-            <p>경기도 수원시 영통구<br>(예약제 방문)</p>
+            <p>경기도 성남시 성남대로 772번길 9-1<br>B1층 이매동 목공방</p>
           </div>
           <div class="studio-info-item">
             <h4>Contact</h4>
-            <p>hello@allthatilike.com<br>010-0000-0000</p>
+            <p>allthatilike@naver.com</p>
           </div>
           <div class="studio-info-item">
             <h4>SNS</h4>
-            <a href="https://instagram.com" target="_blank" rel="noopener">@allthatilike ↗</a>
+            <a href="https://instagram.com/atil.official" target="_blank" rel="noopener">@atil.official ↗</a>
           </div>
         </div>
       </div>
@@ -1084,9 +1103,13 @@
   </main>
 
   <footer>
-    <span>© 2026 allthatilike. All rights reserved.</span>
+    <div class="footer-info">
+      <span>© 2026 allthatilike. All rights reserved.</span>
+      <span>경기도 성남시 성남대로 772번길 9-1, B1층 이매동 목공방</span>
+      <span>Email. <a href="mailto:allthatilike@naver.com">allthatilike@naver.com</a></span>
+    </div>
     <div class="footer-links">
-      <a href="https://instagram.com" target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="https://instagram.com/atil.official" target="_blank" rel="noopener">Instagram @atil.official ↗</a>
       <a href="https://youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
     </div>
   </footer>
@@ -1276,12 +1299,15 @@
           const unlocked = unlockedInquiries[inq.pageId];
 
           if (unlocked) {
+            const inquiryDateLabel = unlocked.date ? `<div class="inquiry-meta-date">문의일: ${formatShortDate(unlocked.date)}</div>` : '';
+            const replyDateText = unlocked.replyDate ? ` (${formatShortDate(unlocked.replyDate)})` : '';
             const replyHtml = unlocked.reply
-              ? `<div class="inquiry-reply-box"><span class="inquiry-reply-label">allthatilike. 답변</span>${escapeHtml(unlocked.reply)}</div>`
+              ? `<div class="inquiry-reply-box"><span class="inquiry-reply-label">allthatilike. 답변${replyDateText}</span>${escapeHtml(unlocked.reply)}</div>`
               : `<div class="inquiry-reply-box"><span class="inquiry-reply-label">allthatilike. 답변</span>아직 등록된 답변이 없습니다. 확인 후 빠르게 답변드리겠습니다.</div>`;
 
             detailTr.innerHTML = `
               <td colspan="5" class="inquiry-unlock-box">
+                ${inquiryDateLabel}
                 <div class="inquiry-detail-content">${escapeHtml(unlocked.message)}</div>
                 ${replyHtml}
               </td>
@@ -1334,7 +1360,12 @@
         if (!res.ok) throw new Error('Verify failed');
 
         const data = await res.json();
-        unlockedInquiries[pageId] = { message: data.message, reply: data.reply };
+        unlockedInquiries[pageId] = {
+          message: data.message,
+          reply: data.reply,
+          date: data.date,
+          replyDate: data.replyDate
+        };
         renderInquiryCheckList();
       } catch (err) {
         if (errEl) errEl.textContent = '확인 중 오류가 발생했습니다.';
@@ -1491,6 +1522,8 @@
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '성함을 입력해 주세요.');
       } else if (id === 'ord-name') {
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '주문자 성함을 입력해 주세요.');
+      } else if (id === 'ord-address') {
+        val ? clearFieldError(inputEl) : showFieldError(inputEl, '배송지 주소를 입력해 주세요.');
       } else if (id === 'inq-message') {
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '문의 내용을 입력해 주세요.');
       } else if (id === 'ord-mod-detail') {
@@ -1515,7 +1548,7 @@
       tbody.innerHTML = '';
 
       if (orderList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#767676; padding:32px 0;">접수된 오더 내역이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#767676; padding:32px 0;">접수된 오더 내역이 없습니다.</td></tr>';
         return;
       }
 
@@ -1537,6 +1570,7 @@
           <td>${masked}</td>
           <td>${order.product}</td>
           <td>${publicCustom}</td>
+          <td>${formatShortDate(order.createdAt)}</td>
           <td>${statusCellHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1622,6 +1656,9 @@
 
       const container = document.getElementById('detail-container');
       const imagesHtml = product.detailImages.map(src => `<img src="${src}" alt="${product.title}">`).join('');
+      const deliveryInfo = product.category === 'Furniture'
+        ? '수도권(서울·경기·인천) 배송만 가능'
+        : '전국 택배 발송';
 
       const actionButtonsHtml = product.category === 'Props'
         ? `
@@ -1648,6 +1685,7 @@
             <div class="spec-row"><div class="spec-label">Material</div><div class="spec-value">${product.material}</div></div>
             <div class="spec-row"><div class="spec-label">Finish</div><div class="spec-value">${product.finish}</div></div>
             <div class="spec-row"><div class="spec-label">Lead Time</div><div class="spec-value">${product.leadTime}</div></div>
+            <div class="spec-row"><div class="spec-label">Delivery</div><div class="spec-value">${deliveryInfo}</div></div>
           </div>
           ${product.story ? `
           <div class="detail-story">
@@ -1876,11 +1914,13 @@
         const nameEl = document.getElementById('ord-name');
         const phoneEl = document.getElementById('ord-phone');
         const emailEl = document.getElementById('ord-email');
+        const addressEl = document.getElementById('ord-address');
         const modDetailEl = document.getElementById('ord-mod-detail');
 
         const name = nameEl.value.trim();
         const phone = phoneEl.value.trim();
         const email = emailEl.value.trim();
+        const address = addressEl.value.trim();
         const product = document.getElementById('ord-product').value;
         const mod = document.getElementById('ord-mod').value;
         const modDetail = modDetailEl.value.trim();
@@ -1899,6 +1939,10 @@
           showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
           if (!firstInvalid) firstInvalid = emailEl;
         }
+        if (!address) {
+          showFieldError(addressEl, '배송지 주소를 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = addressEl;
+        }
         if (mod !== '변경 없음 (기본 사양)' && !modDetail) {
           showFieldError(modDetailEl, '변경 요청 내용을 입력해 주세요.');
           if (!firstInvalid) firstInvalid = modDetailEl;
@@ -1908,13 +1952,13 @@
           return;
         }
 
-        const contact = email ? `${phone} / ${email}` : phone;
+        const contact = phone;
 
         try {
           const res = await fetch('/api/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, contact, product, custom })
+            body: JSON.stringify({ name, contact, email, address, product, custom })
           });
           if (!res.ok) throw new Error('Order save failed');
 
