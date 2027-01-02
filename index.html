@@ -2211,6 +2211,7 @@
         || (product.category === 'Furniture'
           ? '수도권(서울·경기·인천) 배송만 가능'
           : '전국 택배 발송');
+      const priceInfo = product.price || '별도 문의';
 
       const actionButtonsHtml = product.category === 'Props'
         ? `
@@ -2235,6 +2236,7 @@
           <h1 class="detail-title">${product.title}</h1>
           <p class="detail-desc">${product.description}</p>
           <div class="spec-list">
+            <div class="spec-row"><div class="spec-label">Price</div><div class="spec-value">${priceInfo}</div></div>
             <div class="spec-row"><div class="spec-label">Size</div><div class="spec-value">${product.size}</div></div>
             <div class="spec-row"><div class="spec-label">Material</div><div class="spec-value">${product.material}</div></div>
             <div class="spec-row"><div class="spec-label">Finish</div><div class="spec-value">${product.finish}</div></div>
