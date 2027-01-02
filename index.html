@@ -979,6 +979,97 @@
       color: var(--text-main);
     }
 
+    .footer-policy-links {
+      display: flex;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+    }
+
+    .footer-policy-btn {
+      color: var(--text-sub);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s;
+    }
+
+    .footer-policy-btn:hover {
+      color: var(--text-main);
+    }
+
+    /* Legal Policy Modal */
+    .policy-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .policy-modal-overlay.active {
+      display: flex;
+    }
+
+    .policy-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 32px;
+      border: 1px solid var(--border-light);
+      position: relative;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .policy-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .policy-modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .policy-modal-close {
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--text-sub);
+      padding: 4px;
+    }
+
+    .policy-modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .policy-modal-body {
+      font-size: 0.85rem;
+      color: #444;
+      line-height: 1.75;
+    }
+
+    .policy-modal-body h4 {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    .policy-modal-body p {
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
     /* Mobile Responsive */
     @media (max-width: 768px) {
       .nav-container {
@@ -1352,14 +1443,30 @@
   <footer>
     <div class="footer-info">
       <span>© 2026 allthatilike. All rights reserved.</span>
+      <span>상호: 이매동목공방 · 사업자등록번호: 806-40-01363</span>
       <span>경기도 성남시 성남대로 772번길 9-1, B1층 이매동 목공방</span>
       <span>Email. <a href="mailto:allthatilike@naver.com">allthatilike@naver.com</a></span>
+      <div class="footer-policy-links">
+        <button type="button" class="footer-policy-btn" onclick="openPolicyModal('privacy')">개인정보처리방침</button>
+        <button type="button" class="footer-policy-btn" onclick="openPolicyModal('email')">이메일무단수집거부</button>
+      </div>
     </div>
     <div class="footer-links">
       <a href="https://instagram.com/atil.official" target="_blank" rel="noopener">Instagram @atil.official ↗</a>
       <a href="https://www.youtube.com/@AllthatilikeStudio" target="_blank" rel="noopener">YouTube @AllthatilikeStudio ↗</a>
     </div>
   </footer>
+
+  <!-- Legal Policy Modal -->
+  <div class="policy-modal-overlay" id="policy-modal-overlay" onclick="if(event.target === this) closePolicyModal()">
+    <div class="policy-modal" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title">
+      <div class="policy-modal-header">
+        <h3 id="policy-modal-title"></h3>
+        <button type="button" class="policy-modal-close" aria-label="닫기" onclick="closePolicyModal()">×</button>
+      </div>
+      <div class="policy-modal-body" id="policy-modal-body"></div>
+    </div>
+  </div>
 
   <script>
     let products = [
@@ -1489,6 +1596,8 @@
     let adminPasswordCache = '';
     let currentSlideIndex = 0;
     let currentSlideCount = 0;
+    let touchStartX = 0;
+    let touchEndX = 0;
 
     async function loadOrdersFromNotion() {
       try {
@@ -1903,7 +2012,7 @@
 
         el.innerHTML = `
           <div class="img-wrapper">
-            <img src="${item.image}" alt="${item.title}">
+            <img src="${item.image}" alt="${item.title}" loading="lazy">
             <div class="hover-overlay"><span>View details →</span></div>
           </div>
           <div class="item-caption">${item.id} / ${item.title}</div>
@@ -1926,6 +2035,23 @@
 
     function moveSlide(step) {
       goToSlide(currentSlideIndex + step);
+    }
+
+    function bindSliderSwipe() {
+      const slider = document.querySelector('.main-slider');
+      if (!slider || currentSlideCount <= 1) return;
+
+      slider.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      slider.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 40) {
+          moveSlide(diff > 0 ? 1 : -1);
+        }
+      }, { passive: true });
     }
 
     function openDetail(id) {
@@ -1956,7 +2082,7 @@
         `
         : mainImages.map(src => `<img class="main-single-img" src="${src}" alt="${product.title}">`).join('');
 
-      const detailImagesHtml = detailImages.map(src => `<img src="${src}" alt="${product.title} 상세 이미지">`).join('');
+      const detailImagesHtml = detailImages.map(src => `<img src="${src}" alt="${product.title} 상세 이미지" loading="lazy">`).join('');
       const deliveryInfo = product.delivery
         || (product.category === 'Furniture'
           ? '수도권(서울·경기·인천) 배송만 가능'
@@ -2002,61 +2128,87 @@
         ${detailImagesHtml ? `<div class="detail-more-images">${detailImagesHtml}</div>` : ''}
       `;
 
+      bindSliderSwipe();
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
       showSection('view-detail');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function copyCurrentProductLink() {
-      const btn = document.getElementById('copy-link-btn');
-      const url = window.location.href;
-      navigator.clipboard.writeText(url).then(() => {
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
-      }).catch(() => {
-        btn.textContent = 'Copy failed';
-        setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+    function openPolicyModal(type) {
+      const overlay = document.getElementById('policy-modal-overlay');
+      const titleEl = document.getElementById('policy-modal-title');
+      const bodyEl = document.getElementById('policy-modal-body');
+      if (!overlay || !titleEl || !bodyEl) return;
+
+      if (type === 'privacy') {
+        titleEl.textContent = '개인정보처리방침';
+        bodyEl.innerHTML = `
+          <p>이매동목공방(allthatilike.)은 이용자의 개인정보를 중요시하며, 「개인정보 보호법」 등 관련 법령을 준수하고 있습니다.</p>
+          <h4>1. 수집하는 개인정보 항목</h4>
+          <p>· 문의(Inquiry): 이름, 연락처, 이메일(선택), 문의 확인용 비밀번호(암호화 저장), 문의 내용<br>
+             · 오더(Order): 이름, 연락처, 이메일(선택), 배송지 주소, 주문 제품 및 요청 사항</p>
+          <h4>2. 개인정보의 수집 및 이용 목적</h4>
+          <p>· 제품 문의 상담 및 답변 안내<br>
+             · 주문 제작 접수, 제작 진행 상태 안내 및 배송 처리</p>
+          <h4>3. 개인정보의 보유 및 이용 기간</h4>
+          <p>수집된 개인정보는 이용 목적 달성 후 지체 없이 파기합니다. 단, 관계 법령에 따라 보존이 필요한 경우 해당 법령에서 정한 기간 동안 보관합니다.</p>
+          <h4>4. 개인정보 보호책임자 및 문의</h4>
+          <p>· 상호: 이매동목공방 (allthatilike.)<br>
+             · 이메일: allthatilike@naver.com</p>
+        `;
+      } else {
+        titleEl.textContent = '이메일무단수집거부';
+        bodyEl.innerHTML = `
+          <p>본 웹사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부하며, 이를 위반 시 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」에 의해 형사 처벌됨을 유념하시기 바랍니다.</p>
+          <p style="margin-top: 12px; color: #767676;">· 게시자: 이매동목공방 (allthatilike.)</p>
+        `;
+      }
+
+      overlay.classList.add('active');
+    }
+
+    function closePolicyModal() {
+      const overlay = document.getElementById('policy-modal-overlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === sectionId);
       });
     }
 
-    function goBackToGallery() {
-      navigateTo(currentCategory);
-    }
+    function updateProductOptions(categorySelectId, productSelectId) {
+      const productSelect = document.getElementById(productSelectId);
+      if (!productSelect) return;
 
-    function updateProductOptions(categorySelectId, productSelectId, selectedValue = '') {
-      const productEl = document.getElementById(productSelectId);
-      if (!productEl) return;
+      const selectedCategory = categorySelectId
+        ? (document.getElementById(categorySelectId)?.value || 'All')
+        : 'Furniture';
 
-      let filtered = products;
-      if (productSelectId === 'ord-product') {
-        filtered = products.filter(p => p.category === 'Furniture');
-      } else {
-        const categoryEl = document.getElementById(categorySelectId);
-        if (!categoryEl) return;
-        const selectedCategory = categoryEl.value;
-        filtered = selectedCategory === 'All'
-          ? products
-          : products.filter(p => p.category === selectedCategory);
-      }
+      const list = selectedCategory === 'All'
+        ? products
+        : products.filter(p => p.category === selectedCategory);
 
-      productEl.innerHTML = '';
-      if (categorySelectId === 'inq-category') {
+      const currentVal = productSelect.value;
+      productSelect.innerHTML = '';
+
+      if (categorySelectId) {
         const defaultOpt = document.createElement('option');
         defaultOpt.value = '선택 안 함 / 기타';
         defaultOpt.textContent = '선택 안 함 / 기타';
-        productEl.appendChild(defaultOpt);
+        productSelect.appendChild(defaultOpt);
       }
 
-      filtered.forEach(p => {
-        const label = `${p.id} / ${p.title}`;
+      list.forEach(p => {
         const opt = document.createElement('option');
-        opt.value = label;
-        opt.textContent = label;
-        productEl.appendChild(opt);
+        opt.value = `${p.id} / ${p.title}`;
+        opt.textContent = `${p.id} / ${p.title}`;
+        productSelect.appendChild(opt);
       });
 
-      if (selectedValue) {
-        productEl.value = selectedValue;
+      if (currentVal && Array.from(productSelect.options).some(o => o.value === currentVal)) {
+        productSelect.value = currentVal;
       }
     }
 
@@ -2064,24 +2216,30 @@
       const modSelect = document.getElementById('ord-mod');
       const detailGroup = document.getElementById('ord-mod-detail-group');
       const detailInput = document.getElementById('ord-mod-detail');
-      if (!modSelect || !detailGroup || !detailInput) return;
+      if (!modSelect || !detailGroup) return;
 
-      const needsDetail = modSelect.value !== '변경 없음 (기본 사양)';
-      detailGroup.style.display = needsDetail ? 'block' : 'none';
-      detailInput.required = needsDetail;
-      if (!needsDetail) detailInput.value = '';
+      const show = modSelect.value !== '변경 없음 (기본 사양)';
+      detailGroup.style.display = show ? 'block' : 'none';
+      if (!show && detailInput) {
+        detailInput.value = '';
+        clearFieldError(detailInput);
+      }
     }
 
-    // Kakao (Daum) Postcode Search
     function openAddressSearch() {
       if (typeof daum === 'undefined' || !daum.Postcode) {
-        alert('주소 검색 서비스를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        const addressEl = document.getElementById('ord-address');
+        if (addressEl) {
+          addressEl.removeAttribute('readonly');
+          addressEl.focus();
+          showFieldError(addressEl, '우편번호 서비스를 불러오지 못했습니다. 주소를 직접 입력해 주세요.');
+        }
         return;
       }
 
       new daum.Postcode({
         oncomplete: function (data) {
-          const fullAddr = data.roadAddress || data.jibunAddress || '';
+          const addr = data.userSelectedType === 'R' ? data.roadAddress : data.jibunAddress;
           const addressEl = document.getElementById('ord-address');
           const postcodeEl = document.getElementById('ord-postcode');
           const detailEl = document.getElementById('ord-address-detail');
@@ -2089,13 +2247,12 @@
 
           if (postcodeEl) postcodeEl.value = data.zonecode || '';
           if (addressEl) {
-            addressEl.value = fullAddr;
+            addressEl.value = addr;
             clearFieldError(addressEl);
           }
 
-          // Check if the selected address is in Seoul, Gyeonggi, or Incheon
-          const isMetro = /^(서울|경기|인천)/.test(data.sido || fullAddr);
           if (noticeEl) {
+            const isMetro = /^(서울|경기|인천)/.test(addr);
             noticeEl.classList.toggle('active', !isMetro);
           }
 
@@ -2104,51 +2261,60 @@
       }).open();
     }
 
-    function goToInquiryWithProduct(productName) {
-      navigateTo('Inquiry');
-      switchInquiryTab('write');
-      const prod = products.find(p => `${p.id} / ${p.title}` === productName);
-      document.getElementById('inq-category').value = prod ? prod.category : 'All';
-      updateProductOptions('inq-category', 'inq-product', productName);
-    }
-
-    function goToOrderWithProduct(productName) {
-      navigateTo('Order');
-      switchOrderTab('order');
-      updateProductOptions(null, 'ord-product', productName);
-    }
-
     function navigateTo(target) {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.target === target);
-      });
-
       if (target === 'All' || target === 'Furniture' || target === 'Props') {
         currentCategory = target;
+        window.location.hash = '';
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === target);
+        });
         renderGallery(target);
         showSection('view-gallery');
-        try {
-          history.replaceState(null, '', window.location.href.split('#')[0]);
-        } catch (e) {
-          window.location.hash = '';
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (target === 'Inquiry') {
-        showSection('view-inquiry');
         window.location.hash = 'inquiry';
       } else if (target === 'Order') {
-        showSection('view-order');
         window.location.hash = 'order';
       } else if (target === 'About') {
-        showSection('view-about');
         window.location.hash = 'about';
       }
+    }
+
+    function goBackToGallery() {
+      navigateTo(currentCategory || 'All');
+    }
+
+    function goToInquiryWithProduct(productLabel) {
+      const catEl = document.getElementById('inq-category');
+      if (catEl) catEl.value = 'All';
+      updateProductOptions('inq-category', 'inq-product');
+      const prodEl = document.getElementById('inq-product');
+      if (prodEl) prodEl.value = productLabel;
+      switchInquiryTab('write');
+      window.location.hash = 'inquiry';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showSection(sectionId) {
-      document.querySelectorAll('.view-section').forEach(sec => {
-        sec.classList.toggle('active', sec.id === sectionId);
-      });
+    function goToOrderWithProduct(productLabel) {
+      updateProductOptions(null, 'ord-product');
+      const prodEl = document.getElementById('ord-product');
+      if (prodEl) prodEl.value = productLabel;
+      switchOrderTab('order');
+      window.location.hash = 'order';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyCurrentProductLink() {
+      const btn = document.getElementById('copy-link-btn');
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          if (btn) {
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+          }
+        }).catch(() => {});
+      }
     }
 
     function switchInquiryTab(tabName) {
