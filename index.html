@@ -1288,11 +1288,11 @@
     <!-- 0. Home / Brand Landing View -->
     <section id="view-home" class="view-section active">
       <div class="home-hero">
-        <img src="https://placehold.co/1600x900/c24e2b/ffffff?text=allthatilike.+Main+Brand+Image" alt="allthatilike. 대표 브랜드 이미지">
+        <img id="home-hero-img" src="https://placehold.co/1600x900/c24e2b/ffffff?text=allthatilike.+Main+Brand+Image" alt="allthatilike. 대표 브랜드 이미지">
       </div>
       <div class="home-statement">
-        <h1>allthatilike.</h1>
-        <p>
+        <h1 id="home-statement-title">allthatilike.</h1>
+        <p id="home-statement-body">
           좋아하는 형태와 질감, 일상에 자연스럽게 스며드는 물건들을 만듭니다.<br>
           원목 본연의 결을 살려 오래도록 곁에 둘 수 있는 가구와 소품을 작업합니다.
         </p>
@@ -1547,16 +1547,18 @@
     <section id="view-about" class="view-section">
       <div class="about-grid">
         <div class="about-text">
-          <h2>allthatilike.</h2>
-          <p>
-            좋아하는 형태와 질감, 일상에 자연스럽게 스며드는 물건들을 만듭니다.
-            화이트 오크와 같은 단단한 원목이 가진 본연의 결을 살려, 과한 장식 없이 오래도록 곁에 둘 수 있는 가구와 소품을 작업합니다.
-          </p>
-          <p>
-            모든 작업은 주문 제작을 기본으로 하며, 손으로 직접 다듬고 마감하여 시간이 흐를수록 깊은 멋이 더해지는 물건을 지향합니다.
-          </p>
+          <h2 id="about-title">allthatilike.</h2>
+          <div id="about-body">
+            <p>
+              좋아하는 형태와 질감, 일상에 자연스럽게 스며드는 물건들을 만듭니다.
+              화이트 오크와 같은 단단한 원목이 가진 본연의 결을 살려, 과한 장식 없이 오래도록 곁에 둘 수 있는 가구와 소품을 작업합니다.
+            </p>
+            <p>
+              모든 작업은 주문 제작을 기본으로 하며, 손으로 직접 다듬고 마감하여 시간이 흐를수록 깊은 멋이 더해지는 물건을 지향합니다.
+            </p>
+          </div>
         </div>
-        <div class="about-images">
+        <div class="about-images" id="about-images">
           <img src="https://placehold.co/900x600/f4f4f4/999999?text=Workshop+Process+01" alt="작업 과정 사진 1">
           <img src="https://placehold.co/900x550/f4f4f4/999999?text=Workshop+Process+02" alt="작업 과정 사진 2">
         </div>
@@ -1708,6 +1710,59 @@
         }
       } catch (err) {
         console.info('Using fallback sample products:', err);
+      }
+    }
+
+    async function loadSiteContentFromNotion() {
+      try {
+        const res = await fetch('/api/site');
+        if (!res.ok) return;
+        const data = await res.json();
+        const site = data.site || {};
+
+        // 1. Home (Main landing page)
+        if (site.home) {
+          const heroImg = document.getElementById('home-hero-img');
+          const homeTitle = document.getElementById('home-statement-title');
+          const homeBody = document.getElementById('home-statement-body');
+
+          if (heroImg && Array.isArray(site.home.images) && site.home.images.length > 0) {
+            heroImg.src = site.home.images[0];
+          }
+          if (homeTitle && site.home.title) {
+            homeTitle.textContent = site.home.title;
+          }
+          if (homeBody && site.home.body) {
+            homeBody.innerHTML = escapeHtml(site.home.body).replace(/\n/g, '<br>');
+          }
+        }
+
+        // 2. About page (supports unlimited images)
+        if (site.about) {
+          const aboutTitle = document.getElementById('about-title');
+          const aboutBody = document.getElementById('about-body');
+          const aboutImages = document.getElementById('about-images');
+
+          if (aboutTitle && site.about.title) {
+            aboutTitle.textContent = site.about.title;
+          }
+          if (aboutBody && site.about.body) {
+            const paragraphs = site.about.body
+              .split(/\n{2,}/)
+              .map(p => p.trim())
+              .filter(Boolean);
+            aboutBody.innerHTML = paragraphs
+              .map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+              .join('');
+          }
+          if (aboutImages && Array.isArray(site.about.images) && site.about.images.length > 0) {
+            aboutImages.innerHTML = site.about.images
+              .map((src, i) => `<img src="${src}" alt="작업 과정 사진 ${i + 1}" loading="lazy">`)
+              .join('');
+          }
+        }
+      } catch (err) {
+        console.info('Using fallback site content:', err);
       }
     }
 
@@ -2688,6 +2743,7 @@
       renderInquiryCheckList();
       handleHashRoute();
       loadProductsFromNotion();
+      loadSiteContentFromNotion();
       loadOrdersFromNotion();
       loadInquiriesFromNotion();
     });
