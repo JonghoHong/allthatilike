@@ -21,7 +21,10 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        sorts: [{ property: 'id', direction: 'ascending' }]
+        sorts: [
+          { property: 'order', direction: 'ascending' },
+          { property: 'id', direction: 'ascending' }
+        ]
       })
     });
 
