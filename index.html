@@ -76,7 +76,7 @@
     nav ul {
       list-style: none;
       display: flex;
-      gap: 32px;
+      gap: 28px;
       font-size: 0.9rem;
       letter-spacing: 0.02em;
     }
@@ -139,7 +139,6 @@
       display: block;
     }
 
-    /* Asymmetric lookbook placement */
     .gallery-item.layout-wide { grid-column: 1 / 8; }
     .gallery-item.layout-tall-right { grid-column: 9 / 13; margin-top: 40px; }
     .gallery-item.layout-center-small { grid-column: 3 / 8; }
@@ -159,7 +158,6 @@
       transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
     }
 
-    /* Desktop hover effect only */
     @media (hover: hover) {
       .hover-overlay {
         position: absolute;
@@ -201,7 +199,6 @@
       letter-spacing: 0.01em;
     }
 
-    /* Main Gallery Category Links Banner */
     .gallery-more-links {
       margin-top: 84px;
       padding-top: 32px;
@@ -378,9 +375,9 @@
       background-color: #f5f5f5;
     }
 
-    /* Contact Page (Inquiry & Order Tabs + Studio Info) */
+    /* Inquiry & Order Shared Wrapper */
     .custom-wrapper {
-      max-width: 560px;
+      max-width: 600px;
       margin: 20px auto 0;
     }
 
@@ -520,7 +517,7 @@
       text-underline-offset: 4px;
     }
 
-    /* Order Check Table */
+    /* Tables (Inquiry Check & Order Check) */
     .order-table-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -546,6 +543,75 @@
       color: var(--text-sub);
       font-size: 0.78rem;
       letter-spacing: 0.02em;
+    }
+
+    .inquiry-row {
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .inquiry-row:hover {
+      background-color: #fafafa;
+    }
+
+    .inquiry-unlock-box {
+      padding: 16px 12px;
+      background-color: #fafafa;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .inquiry-pw-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .inquiry-pw-row input {
+      border: none;
+      border-bottom: 1px solid #d0d0d0;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      width: 180px;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .inquiry-pw-row input:focus {
+      border-bottom-color: var(--text-main);
+    }
+
+    .inquiry-pw-row button {
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      background: var(--text-main);
+      color: #fff;
+    }
+
+    .inquiry-detail-content {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      white-space: pre-wrap;
+    }
+
+    .inquiry-reply-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #dcdcdc;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: #333;
+      white-space: pre-wrap;
+    }
+
+    .inquiry-reply-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
     }
 
     .order-status-select {
@@ -703,8 +769,10 @@
       }
 
       nav ul {
-        gap: 20px;
-        font-size: 0.85rem;
+        gap: 16px;
+        font-size: 0.82rem;
+        flex-wrap: wrap;
+        justify-content: center;
       }
 
       main {
@@ -758,7 +826,8 @@
           <li><button class="nav-btn active" data-target="All">All</button></li>
           <li><button class="nav-btn" data-target="Furniture">Furniture</button></li>
           <li><button class="nav-btn" data-target="Props">Props</button></li>
-          <li><button class="nav-btn" data-target="Contact">Contact</button></li>
+          <li><button class="nav-btn" data-target="Inquiry">Inquiry</button></li>
+          <li><button class="nav-btn" data-target="Order">Order</button></li>
           <li><button class="nav-btn" data-target="About">About</button></li>
         </ul>
       </nav>
@@ -788,20 +857,19 @@
       </div>
     </section>
 
-    <!-- 3. Contact View (Inquiry & Order + Studio Info) -->
-    <section id="view-contact" class="view-section">
+    <!-- 3. Inquiry View (Write Inquiry + Inquiry Check) -->
+    <section id="view-inquiry" class="view-section">
       <div class="custom-wrapper">
         <p class="contact-intro">
-          제품 문의부터 주문제작 오더까지 편하게 남겨 주세요. 확인 후 순차적으로 답변드립니다.
+          제품 가격, 배송, 사이즈 변경 등 궁금하신 점을 편하게 남겨 주세요. 확인 후 순차적으로 답변드립니다.
         </p>
 
         <div class="tab-header">
-          <button class="tab-btn active" onclick="switchCustomTab('inquiry')">Inquiry (문의)</button>
-          <button class="tab-btn" onclick="switchCustomTab('order')">Order (오더)</button>
-          <button class="tab-btn" onclick="switchCustomTab('check')">Order Check (오더 확인)</button>
+          <button class="tab-btn inq-tab-btn active" onclick="switchInquiryTab('write')">Inquiry (문의하기)</button>
+          <button class="tab-btn inq-tab-btn" onclick="switchInquiryTab('check')">Inquiry Check (문의 확인)</button>
         </div>
 
-        <!-- Inquiry Form -->
+        <!-- Inquiry Write Form -->
         <form id="form-inquiry" class="form-panel active" onsubmit="handleFormSubmit(event, 'inquiry')" novalidate>
           <div class="form-group">
             <label for="inq-name">Name (이름)</label>
@@ -814,6 +882,10 @@
           <div class="form-group">
             <label for="inq-email">Email (이메일 *선택)</label>
             <input type="email" id="inq-email" placeholder="example@email.com">
+          </div>
+          <div class="form-group">
+            <label for="inq-password">Password (문의 확인용 비밀번호 *4자리 이상)</label>
+            <input type="password" id="inq-password" required placeholder="답변 확인 시 사용할 비밀번호를 입력해 주세요" minlength="4">
           </div>
           <div class="form-group">
             <label for="inq-type">Inquiry Type (문의 유형)</label>
@@ -843,16 +915,66 @@
             <label for="inq-message">Message (문의 내용)</label>
             <textarea id="inq-message" required placeholder="사이즈 변경, 제작 기간 등 궁금하신 내용을 자유롭게 적어 주세요."></textarea>
           </div>
-          <button type="submit" class="btn-primary">Submit</button>
-          <p class="form-notice" id="notice-inquiry">문의가 접수되었습니다. 확인 후 빠르게 답변드리겠습니다.</p>
+          <button type="submit" class="btn-primary">Submit Inquiry</button>
+          <p class="form-notice" id="notice-inquiry">문의가 접수되었습니다. [문의 확인] 탭에서 비밀번호 입력 후 답변을 확인하실 수 있습니다.</p>
         </form>
 
-        <!-- Order Form -->
-        <form id="form-order" class="form-panel" onsubmit="handleFormSubmit(event, 'order')" novalidate>
-          <p class="contact-intro" style="margin-bottom: 28px; font-size: 0.85rem;">
-            · <strong>가구(Furniture)</strong>는 본 오더 양식을 통해 접수 후, 기재하신 연락처로 가격·일정을 안내드립니다.<br>
-            · <strong>소품(Props)</strong>은 각 제품 상세페이지의 <strong>스마트스토어 링크</strong>에서 바로 구매하실 수 있습니다.
+        <!-- Inquiry Check Panel -->
+        <div id="panel-inquiry-check" class="form-panel">
+          <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
+            본인의 문의를 클릭하고 작성 시 설정한 <strong>비밀번호</strong>를 입력하시면 문의 내용과 답변을 확인하실 수 있습니다.
           </p>
+          <div class="order-table-wrapper">
+            <table class="order-table">
+              <thead>
+                <tr>
+                  <th>작성자</th>
+                  <th>유형</th>
+                  <th>제품명</th>
+                  <th>날짜</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody id="inquiry-check-tbody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Studio Info -->
+        <div class="studio-info">
+          <div class="studio-info-item">
+            <h4>Location</h4>
+            <p>경기도 수원시 영통구<br>(예약제 방문)</p>
+          </div>
+          <div class="studio-info-item">
+            <h4>Contact</h4>
+            <p>hello@allthatilike.com<br>010-0000-0000</p>
+          </div>
+          <div class="studio-info-item">
+            <h4>SNS</h4>
+            <a href="https://instagram.com" target="_blank" rel="noopener">@allthatilike ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Order View (Order Form + Order Check) -->
+    <section id="view-order" class="view-section">
+      <div class="custom-wrapper">
+        <p class="contact-intro">
+          · <strong>가구(Furniture)</strong>는 본 오더 양식을 통해 접수 후, 기재하신 연락처로 가격·일정을 안내드립니다.<br>
+          · <strong>소품(Props)</strong>은 각 제품 상세페이지의 <strong>스마트스토어 링크</strong>에서 바로 구매하실 수 있습니다.
+        </p>
+
+        <div class="tab-header">
+          <button class="tab-btn ord-tab-btn active" onclick="switchOrderTab('order')">Order (오더)</button>
+          <button class="tab-btn ord-tab-btn" onclick="switchOrderTab('check')">Order Check (오더 확인)</button>
+        </div>
+
+        <!-- Order Form -->
+        <form id="form-order" class="form-panel active" onsubmit="handleFormSubmit(event, 'order')" novalidate>
           <div class="form-group">
             <label for="ord-name">Name (이름)</label>
             <input type="text" id="ord-name" required placeholder="주문자 성함">
@@ -892,7 +1014,7 @@
         <div id="panel-check" class="form-panel">
           <p class="contact-intro" style="margin-bottom: 24px; font-size: 0.85rem;">
             접수하신 오더의 진행 상태를 확인하실 수 있습니다. 개인정보 보호를 위해 이름 가운데 글자와 연락처 뒷자리만 표시됩니다.<br>
-            <span style="font-size: 0.8rem;">* 오더 내용 변경이나 취소는 <button type="button" onclick="switchCustomTab('inquiry')" style="text-decoration: underline; color: var(--text-main);">Inquiry (문의)</button> 탭으로 남겨 주세요.</span>
+            <span style="font-size: 0.8rem;">* 오더 내용 변경이나 취소는 <button type="button" onclick="navigateTo('Inquiry')" style="text-decoration: underline; color: var(--text-main);">Inquiry (문의)</button> 메뉴로 남겨 주세요.</span>
           </p>
           <div class="order-table-wrapper">
             <table class="order-table">
@@ -940,7 +1062,7 @@
       </div>
     </section>
 
-    <!-- 4. About View (Strictly Brand & Maker Story) -->
+    <!-- 5. About View (Strictly Brand & Maker Story) -->
     <section id="view-about" class="view-section">
       <div class="about-grid">
         <div class="about-text">
@@ -970,7 +1092,6 @@
   </footer>
 
   <script>
-    // Default fallback sample data (used if /api/products is unavailable or Notion DB has no images yet)
     let products = [
       {
         id: 'F01',
@@ -997,9 +1118,7 @@
         title: 'Small Glass Cabinet',
         layout: 'layout-tall-right',
         image: 'https://placehold.co/600x780/edeae4/777777?text=F02+Small+Glass+Cabinet',
-        detailImages: [
-          'https://placehold.co/800x1000/edeae4/777777?text=F02+Front+View'
-        ],
+        detailImages: ['https://placehold.co/800x1000/edeae4/777777?text=F02+Front+View'],
         size: 'W 450 × D 300 × H 620 mm',
         material: 'White Oak, Clear Glass',
         finish: 'Natural Oil Finish',
@@ -1014,9 +1133,7 @@
         title: 'Curved Bench',
         layout: 'layout-center-small',
         image: 'https://placehold.co/900x560/f2f0ec/777777?text=F03+Curved+Bench',
-        detailImages: [
-          'https://placehold.co/900x560/f2f0ec/777777?text=F03+Bench+View'
-        ],
+        detailImages: ['https://placehold.co/900x560/f2f0ec/777777?text=F03+Bench+View'],
         size: 'W 1050 × D 380 × H 420 mm',
         material: 'White Oak, Linen Cushion',
         finish: 'Natural Oil Finish',
@@ -1031,9 +1148,7 @@
         title: 'Wooden Objects & Coasters',
         layout: 'layout-right-wide',
         image: 'https://placehold.co/800x600/e9e6e0/777777?text=P01+Wooden+Objects+%26+Coasters',
-        detailImages: [
-          'https://placehold.co/900x600/e9e6e0/777777?text=P01+Props+Detail'
-        ],
+        detailImages: ['https://placehold.co/900x600/e9e6e0/777777?text=P01+Props+Detail'],
         size: 'Coaster 100 × 100 mm / Tray 240 × 130 mm',
         material: 'Walnut & White Oak',
         finish: 'Beeswax / Food-safe Oil',
@@ -1049,9 +1164,7 @@
         title: 'Minimal Wooden Tray',
         layout: 'layout-center-small',
         image: 'https://placehold.co/900x560/ece9e3/777777?text=P02+Minimal+Wooden+Tray',
-        detailImages: [
-          'https://placehold.co/900x560/ece9e3/777777?text=P02+Tray+Detail'
-        ],
+        detailImages: ['https://placehold.co/900x560/ece9e3/777777?text=P02+Tray+Detail'],
         size: 'W 320 × D 180 × H 25 mm',
         material: 'White Oak',
         finish: 'Food-safe Oil',
@@ -1062,7 +1175,6 @@
       }
     ];
 
-    // Fetch live products from Notion via Vercel Serverless API (/api/products)
     async function loadProductsFromNotion() {
       try {
         const res = await fetch('/api/products');
@@ -1085,13 +1197,14 @@
       }
     }
 
-    // Order list state synced with Notion via /api/orders
     let orderList = [];
+    let inquiryList = [];
+    let expandedInquiryId = null;
+    let unlockedInquiries = {};
     let currentCategory = 'All';
     let isAdminMode = false;
     let adminPasswordCache = '';
 
-    // Load live orders from Notion via /api/orders
     async function loadOrdersFromNotion() {
       try {
         const res = await fetch('/api/orders');
@@ -1106,7 +1219,128 @@
       }
     }
 
-    // Toggle Admin login box or log out if already in Admin mode
+    async function loadInquiriesFromNotion() {
+      try {
+        const res = await fetch('/api/inquiries');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.inquiries)) {
+          inquiryList = data.inquiries;
+          renderInquiryCheckList();
+        }
+      } catch (err) {
+        console.info('Failed to load inquiries:', err);
+      }
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+      const yy = String(d.getFullYear()).slice(-2);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yy}.${mm}.${dd}`;
+    }
+
+    function renderInquiryCheckList() {
+      const tbody = document.getElementById('inquiry-check-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (inquiryList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#767676; padding:32px 0;">접수된 문의 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      inquiryList.forEach(inq => {
+        const masked = `${maskName(inq.name)} (${getLastFourDigits(inq.contact)})`;
+        const tr = document.createElement('tr');
+        tr.className = 'inquiry-row';
+        tr.onclick = () => {
+          expandedInquiryId = expandedInquiryId === inq.pageId ? null : inq.pageId;
+          renderInquiryCheckList();
+        };
+
+        tr.innerHTML = `
+          <td>${masked}</td>
+          <td>${inq.type}</td>
+          <td>${inq.product}</td>
+          <td>${formatShortDate(inq.date)}</td>
+          <td><span class="order-status-badge ${inq.status === '답변 완료' ? 'done' : ''}">${inq.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+
+        if (expandedInquiryId === inq.pageId) {
+          const detailTr = document.createElement('tr');
+          const unlocked = unlockedInquiries[inq.pageId];
+
+          if (unlocked) {
+            const replyHtml = unlocked.reply
+              ? `<div class="inquiry-reply-box"><span class="inquiry-reply-label">allthatilike. 답변</span>${escapeHtml(unlocked.reply)}</div>`
+              : `<div class="inquiry-reply-box"><span class="inquiry-reply-label">allthatilike. 답변</span>아직 등록된 답변이 없습니다. 확인 후 빠르게 답변드리겠습니다.</div>`;
+
+            detailTr.innerHTML = `
+              <td colspan="5" class="inquiry-unlock-box">
+                <div class="inquiry-detail-content">${escapeHtml(unlocked.message)}</div>
+                ${replyHtml}
+              </td>
+            `;
+          } else {
+            detailTr.innerHTML = `
+              <td colspan="5" class="inquiry-unlock-box">
+                <div class="inquiry-pw-row">
+                  <input type="password" id="unlock-pw-${inq.pageId}" placeholder="작성 시 입력한 비밀번호" onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry('${inq.pageId}');}">
+                  <button type="button" onclick="unlockInquiry('${inq.pageId}')">확인</button>
+                  <span id="unlock-err-${inq.pageId}" style="font-size:0.78rem; color:#c93b2b;"></span>
+                </div>
+              </td>
+            `;
+          }
+          tbody.appendChild(detailTr);
+        }
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function unlockInquiry(pageId) {
+      const pwInput = document.getElementById(`unlock-pw-${pageId}`);
+      const errEl = document.getElementById(`unlock-err-${pageId}`);
+      const pw = pwInput ? pwInput.value.trim() : '';
+
+      if (!pw) {
+        if (errEl) errEl.textContent = '비밀번호를 입력해 주세요.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify', pageId, password: pw })
+        });
+
+        if (res.status === 401) {
+          if (errEl) errEl.textContent = '비밀번호가 일치하지 않습니다.';
+          return;
+        }
+        if (!res.ok) throw new Error('Verify failed');
+
+        const data = await res.json();
+        unlockedInquiries[pageId] = { message: data.message, reply: data.reply };
+        renderInquiryCheckList();
+      } catch (err) {
+        if (errEl) errEl.textContent = '확인 중 오류가 발생했습니다.';
+      }
+    }
+
     function toggleAdminLoginBox() {
       const box = document.getElementById('admin-login-box');
       const notice = document.getElementById('notice-check');
@@ -1130,7 +1364,6 @@
       }
     }
 
-    // Verify Admin password on server before enabling Admin Mode
     async function verifyAdminLogin() {
       const input = document.getElementById('admin-pw-input');
       const notice = document.getElementById('notice-check');
@@ -1172,7 +1405,6 @@
       }
     }
 
-    // Mask name (e.g., 김민수 -> 김*수, 홍길 -> 홍*)
     function maskName(name) {
       const trimmed = (name || '').trim();
       if (trimmed.length <= 1) return trimmed;
@@ -1180,14 +1412,12 @@
       return `${trimmed[0]}${'*'.repeat(trimmed.length - 2)}${trimmed[trimmed.length - 1]}`;
     }
 
-    // Extract last 4 digits of phone/contact
     function getLastFourDigits(contact) {
       const digits = (contact || '').replace(/\D/g, '');
       if (digits.length >= 4) return digits.slice(-4);
       return contact ? contact.slice(-4) : '----';
     }
 
-    // Auto-format Korean phone number with hyphens as user types
     function autoFormatPhone(input) {
       const nums = input.value.replace(/\D/g, '').slice(0, 11);
       if (nums.startsWith('02')) {
@@ -1203,25 +1433,21 @@
       }
     }
 
-    // Validate Korean phone format (e.g., 010-1234-5678, 02-123-4567)
     function isValidPhone(phone) {
       return /^(01[016789]|02|0[3-9][0-9])-\d{3,4}-\d{4}$/.test(phone.trim());
     }
 
-    // Validate Email format (optional field: empty is valid)
     function isValidEmail(email) {
       const trimmed = email.trim();
       if (!trimmed) return true;
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
     }
 
-    // Strip parenthetical detail text for public Order Check table
     function getPublicCustomLabel(custom) {
       if (!custom) return '변경 없음';
       return custom.replace(/\s*\(.*\)\s*$/, '').trim() || custom;
     }
 
-    // Inline field error helpers
     function showFieldError(inputEl, message) {
       const group = inputEl.closest('.form-group');
       if (!group) return;
@@ -1247,25 +1473,20 @@
       }
     }
 
-    // Validate a single field immediately on blur or input
     function validateSingleField(inputEl) {
       const id = inputEl.id;
       const val = inputEl.value.trim();
 
       if (id === 'inq-phone' || id === 'ord-phone') {
-        if (!val) {
-          showFieldError(inputEl, '연락처를 입력해 주세요.');
-        } else if (!isValidPhone(val)) {
-          showFieldError(inputEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
-        } else {
-          clearFieldError(inputEl);
-        }
+        if (!val) showFieldError(inputEl, '연락처를 입력해 주세요.');
+        else if (!isValidPhone(val)) showFieldError(inputEl, '연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)');
+        else clearFieldError(inputEl);
       } else if (id === 'inq-email' || id === 'ord-email') {
-        if (val && !isValidEmail(val)) {
-          showFieldError(inputEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
-        } else {
-          clearFieldError(inputEl);
-        }
+        if (val && !isValidEmail(val)) showFieldError(inputEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
+        else clearFieldError(inputEl);
+      } else if (id === 'inq-password') {
+        if (val.length < 4) showFieldError(inputEl, '비밀번호는 4자리 이상 입력해 주세요.');
+        else clearFieldError(inputEl);
       } else if (id === 'inq-name') {
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '성함을 입력해 주세요.');
       } else if (id === 'ord-name') {
@@ -1274,11 +1495,8 @@
         val ? clearFieldError(inputEl) : showFieldError(inputEl, '문의 내용을 입력해 주세요.');
       } else if (id === 'ord-mod-detail') {
         const mod = document.getElementById('ord-mod')?.value;
-        if (mod && mod !== '변경 없음 (기본 사양)' && !val) {
-          showFieldError(inputEl, '변경 요청 내용을 입력해 주세요.');
-        } else {
-          clearFieldError(inputEl);
-        }
+        if (mod && mod !== '변경 없음 (기본 사양)' && !val) showFieldError(inputEl, '변경 요청 내용을 입력해 주세요.');
+        else clearFieldError(inputEl);
       }
     }
 
@@ -1291,7 +1509,6 @@
       });
     }
 
-    // Render Order Check Table
     function renderOrderCheckList() {
       const tbody = document.getElementById('order-check-tbody');
       if (!tbody) return;
@@ -1326,7 +1543,6 @@
       });
     }
 
-    // Update Order Status in Notion via PATCH /api/orders
     async function updateOrderStatus(index, newStatus) {
       const order = orderList[index];
       if (!order) return;
@@ -1367,7 +1583,6 @@
       }
     }
 
-    // Render Gallery Grid
     function renderGallery(category) {
       const container = document.getElementById('gallery-container');
       const moreLinks = document.getElementById('gallery-more-links');
@@ -1401,7 +1616,6 @@
       });
     }
 
-    // Open Product Detail View
     function openDetail(id) {
       const product = products.find(p => p.id === id);
       if (!product) return;
@@ -1450,7 +1664,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Copy direct link for Instagram sharing
     function copyCurrentProductLink() {
       const btn = document.getElementById('copy-link-btn');
       const url = window.location.href;
@@ -1467,7 +1680,6 @@
       navigateTo(currentCategory);
     }
 
-    // Populate product dropdown options filtered by category
     function updateProductOptions(categorySelectId, productSelectId, selectedValue = '') {
       const productEl = document.getElementById(productSelectId);
       if (!productEl) return;
@@ -1505,7 +1717,6 @@
       }
     }
 
-    // Show/hide Modification Detail input based on selection
     function toggleModificationDetail() {
       const modSelect = document.getElementById('ord-mod');
       const detailGroup = document.getElementById('ord-mod-detail-group');
@@ -1515,28 +1726,23 @@
       const needsDetail = modSelect.value !== '변경 없음 (기본 사양)';
       detailGroup.style.display = needsDetail ? 'block' : 'none';
       detailInput.required = needsDetail;
-      if (!needsDetail) {
-        detailInput.value = '';
-      }
+      if (!needsDetail) detailInput.value = '';
     }
 
-    // Navigate to Contact Inquiry with Auto-filled Category & Product
     function goToInquiryWithProduct(productName) {
-      navigateTo('Contact');
-      switchCustomTab('inquiry');
+      navigateTo('Inquiry');
+      switchInquiryTab('write');
       const prod = products.find(p => `${p.id} / ${p.title}` === productName);
       document.getElementById('inq-category').value = prod ? prod.category : 'All';
       updateProductOptions('inq-category', 'inq-product', productName);
     }
 
-    // Navigate to Contact Order with Auto-filled Furniture Product
     function goToOrderWithProduct(productName) {
-      navigateTo('Contact');
-      switchCustomTab('order');
+      navigateTo('Order');
+      switchOrderTab('order');
       updateProductOptions(null, 'ord-product', productName);
     }
 
-    // Navigation switching
     function navigateTo(target) {
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.target === target);
@@ -1551,9 +1757,12 @@
         } catch (e) {
           window.location.hash = '';
         }
-      } else if (target === 'Contact') {
-        showSection('view-contact');
-        window.location.hash = 'contact';
+      } else if (target === 'Inquiry') {
+        showSection('view-inquiry');
+        window.location.hash = 'inquiry';
+      } else if (target === 'Order') {
+        showSection('view-order');
+        window.location.hash = 'order';
       } else if (target === 'About') {
         showSection('view-about');
         window.location.hash = 'about';
@@ -1567,16 +1776,24 @@
       });
     }
 
-    // Contact Tab Switching (Inquiry / Order / Order Check)
-    function switchCustomTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-        const isMatch =
-          (tabName === 'inquiry' && idx === 0) ||
-          (tabName === 'order' && idx === 1) ||
-          (tabName === 'check' && idx === 2);
+    function switchInquiryTab(tabName) {
+      document.querySelectorAll('.inq-tab-btn').forEach((btn, idx) => {
+        const isMatch = (tabName === 'write' && idx === 0) || (tabName === 'check' && idx === 1);
         btn.classList.toggle('active', isMatch);
       });
-      document.getElementById('form-inquiry').classList.toggle('active', tabName === 'inquiry');
+      document.getElementById('form-inquiry').classList.toggle('active', tabName === 'write');
+      document.getElementById('panel-inquiry-check').classList.toggle('active', tabName === 'check');
+
+      if (tabName === 'check') {
+        loadInquiriesFromNotion();
+      }
+    }
+
+    function switchOrderTab(tabName) {
+      document.querySelectorAll('.ord-tab-btn').forEach((btn, idx) => {
+        const isMatch = (tabName === 'order' && idx === 0) || (tabName === 'check' && idx === 1);
+        btn.classList.toggle('active', isMatch);
+      });
       document.getElementById('form-order').classList.toggle('active', tabName === 'order');
       document.getElementById('panel-check').classList.toggle('active', tabName === 'check');
 
@@ -1585,7 +1802,6 @@
       }
     }
 
-    // Form Submission (Order saves directly to Notion via POST /api/orders)
     async function handleFormSubmit(event, type) {
       event.preventDefault();
       const formEl = event.target;
@@ -1598,11 +1814,19 @@
         const nameEl = document.getElementById('inq-name');
         const phoneEl = document.getElementById('inq-phone');
         const emailEl = document.getElementById('inq-email');
+        const pwEl = document.getElementById('inq-password');
+        const typeEl = document.getElementById('inq-type');
+        const categoryEl = document.getElementById('inq-category');
+        const productEl = document.getElementById('inq-product');
         const msgEl = document.getElementById('inq-message');
 
         const name = nameEl.value.trim();
         const phone = phoneEl.value.trim();
         const email = emailEl.value.trim();
+        const password = pwEl.value.trim();
+        const inquiryType = typeEl.value;
+        const category = categoryEl.value;
+        const product = productEl.value;
         const message = msgEl.value.trim();
 
         let firstInvalid = null;
@@ -1618,6 +1842,10 @@
           showFieldError(emailEl, '이메일 형식이 올바르지 않습니다. (예: example@email.com)');
           if (!firstInvalid) firstInvalid = emailEl;
         }
+        if (password.length < 4) {
+          showFieldError(pwEl, '비밀번호는 4자리 이상 입력해 주세요.');
+          if (!firstInvalid) firstInvalid = pwEl;
+        }
         if (!message) {
           showFieldError(msgEl, '문의 내용을 입력해 주세요.');
           if (!firstInvalid) firstInvalid = msgEl;
@@ -1627,8 +1855,23 @@
           return;
         }
 
-        notice.textContent = '문의가 접수되었습니다. 확인 후 빠르게 답변드리겠습니다.';
-        notice.style.display = 'block';
+        try {
+          const res = await fetch('/api/inquiries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, email, password, inquiryType, category, product, message })
+          });
+          if (!res.ok) throw new Error('Inquiry save failed');
+
+          notice.textContent = '문의가 정상 접수되었습니다. [문의 확인] 탭에서 비밀번호 입력 후 답변을 확인하실 수 있습니다.';
+          notice.style.display = 'block';
+          await loadInquiriesFromNotion();
+        } catch (err) {
+          notice.textContent = '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+          notice.classList.add('error');
+          notice.style.display = 'block';
+          return;
+        }
       } else if (type === 'order') {
         const nameEl = document.getElementById('ord-name');
         const phoneEl = document.getElementById('ord-phone');
@@ -1696,14 +1939,18 @@
       setTimeout(() => { notice.style.display = 'none'; }, 5000);
     }
 
-    // Hash-based routing for Instagram deep links & back/forward buttons
     function handleHashRoute() {
       const hash = window.location.hash.replace('#', '');
-      if (hash === 'contact') {
+      if (hash === 'inquiry' || hash === 'contact') {
         document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.target === 'Contact');
+          btn.classList.toggle('active', btn.dataset.target === 'Inquiry');
         });
-        showSection('view-contact');
+        showSection('view-inquiry');
+      } else if (hash === 'order') {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === 'Order');
+        });
+        showSection('view-order');
       } else if (hash === 'about') {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.target === 'About');
@@ -1720,22 +1967,18 @@
       }
     }
 
-    // Bind top nav clicks
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.target));
     });
 
-    // Listen for hash changes (browser/mobile back & forward)
     window.addEventListener('hashchange', handleHashRoute);
 
-    // Clear inline field error as soon as user starts typing
     document.addEventListener('input', (e) => {
       if (e.target.closest('.form-group.has-error')) {
         validateSingleField(e.target);
       }
     });
 
-    // Validate immediately when user leaves a field
     document.addEventListener('blur', (e) => {
       const target = e.target;
       if (target && (target.matches('#form-inquiry input, #form-inquiry textarea, #form-order input, #form-order textarea'))) {
@@ -1743,15 +1986,16 @@
       }
     }, true);
 
-    // Initialize view and sync live Notion data
     window.addEventListener('DOMContentLoaded', () => {
       updateProductOptions('inq-category', 'inq-product');
       updateProductOptions(null, 'ord-product');
       toggleModificationDetail();
       renderOrderCheckList();
+      renderInquiryCheckList();
       handleHashRoute();
       loadProductsFromNotion();
       loadOrdersFromNotion();
+      loadInquiriesFromNotion();
     });
   </script>
 </body>
