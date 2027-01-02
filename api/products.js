@@ -42,6 +42,7 @@ export default async function handler(req, res) {
       if (prop.type === 'rich_text') return prop.rich_text.map(t => t.plain_text).join('');
       if (prop.type === 'select') return prop.select ? prop.select.name : '';
       if (prop.type === 'url') return prop.url || '';
+      if (prop.type === 'number') return typeof prop.number === 'number' ? prop.number.toLocaleString('ko-KR') + '원' : '';
       return '';
     };
 
@@ -73,6 +74,7 @@ export default async function handler(req, res) {
         finish: getText(props.finish),
         leadTime: getText(props.leadTime),
         delivery: getText(props.delivery),
+        price: getText(props.price),
         storeUrl: getText(props.storeUrl),
         description: getText(props.description),
         story: getText(props.story)
