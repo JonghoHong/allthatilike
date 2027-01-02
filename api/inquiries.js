@@ -99,6 +99,11 @@ export default async function handler(req, res) {
         ok: true,
         message: getText(page.properties.message),
         reply: replyText,
+        date: getText(page.properties.date) || page.created_time,
+        replyDate: replyDate || (replyText ? page.last_edited_time : '')
+      });
+    }
+
     // 3. POST: 새 문의 접수 (비밀번호·접수 일시 포함, 연락처·이메일 분리 저장)
     if (req.method === 'POST') {
       const { name, phone, email, password, inquiryType, category, product, message } = req.body || {};
