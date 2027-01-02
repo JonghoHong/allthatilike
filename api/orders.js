@@ -1,6 +1,6 @@
 // Vercel Serverless Function: /api/orders
-// GET: Fetch orders from Notion Orders DB
-// POST: Create a new order in Notion Orders DB
+// GET: Fetch orders from Notion Orders DB (address is kept private and NOT returned)
+// POST: Create a new order in Notion Orders DB (saves address)
 // PATCH: Update order status in Notion Orders DB (Admin password required)
 
 export default async function handler(req, res) {
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   };
 
   try {
-    // 1. GET: 오더 목록 불러오기
+    // 1. GET: 오더 목록 불러오기 (주소는 개인정보 보호를 위해 응답에서 제외)
     if (req.method === 'GET') {
       const response = await fetch(`https://api.notion.com/v1/databases/${ordersDbId}/query`, {
         method: 'POST',
@@ -50,33 +50,45 @@ export default async function handler(req, res) {
         id: getText(page.properties.id) || 'ORD',
         name: getText(page.properties.name),
         contact: getText(page.properties.contact),
+        email: getText(page.properties.email),
         product: getText(page.properties.product),
         custom: getText(page.properties.custom),
-        status: getText(page.properties.status) || '결제 전'
+        status: getText(page.properties.status) || '결제 전',
+        createdAt: page.created_time
       }));
 
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ orders });
     }
 
-    // 2. POST: 새 오더 접수하기
+    // 2. POST: 새 오더 접수하기 (배송지 주소·이메일 분리 저장)
     if (req.method === 'POST') {
-      const { name, contact, product, custom } = req.body || {};
+      const { name, contact, email, address, product, custom } = req.body || {};
       const orderId = `ORD-${String(Date.now()).slice(-4)}`;
+
+      const properties = {
+        id: { title: [{ text: { content: orderId } }] },
+        name: { rich_text: [{ text: { content: name || '' } }] },
+        contact: { rich_text: [{ text: { content: contact || '' } }] },
+        product: { rich_text: [{ text: { content: product || '' } }] },
+        custom: { rich_text: [{ text: { content: custom || '변경 없음' } }] },
+        status: { select: { name: '결제 전' } }
+      };
+
+      if (email) {
+        properties.email = { rich_text: [{ text: { content: email } }] };
+      }
+
+      if (address) {
+        properties.address = { rich_text: [{ text: { content: address } }] };
+      }
 
       const response = await fetch('https://api.notion.com/v1/pages', {
         method: 'POST',
         headers,
         body: JSON.stringify({
           parent: { database_id: ordersDbId },
-          properties: {
-            id: { title: [{ text: { content: orderId } }] },
-            name: { rich_text: [{ text: { content: name || '' } }] },
-            contact: { rich_text: [{ text: { content: contact || '' } }] },
-            product: { rich_text: [{ text: { content: product || '' } }] },
-            custom: { rich_text: [{ text: { content: custom || '변경 없음' } }] },
-            status: { select: { name: '결제 전' } }
-          }
+          properties
         })
       });
 
