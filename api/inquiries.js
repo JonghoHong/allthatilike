@@ -1,6 +1,12 @@
 // Vercel Serverless Function: /api/inquiries
 // GET: Returns masked public list of inquiries (no message/password exposed)
 // POST: Creates a new inquiry in Notion (or unlocks message & reply if action === 'verify')
+import crypto from 'crypto';
+
+// Hash password using SHA-256 so plain-text passwords are never stored in Notion
+function hashPassword(pw) {
+  return crypto.createHash('sha256').update(String(pw).trim()).digest('hex');
+}
 
 export default async function handler(req, res) {
   const notionKey = process.env.NOTION_API_KEY;
@@ -79,8 +85,9 @@ export default async function handler(req, res) {
 
       const page = await pageRes.json();
       const savedPw = getText(page.properties.password);
+      const hashedInput = hashPassword(password);
 
-      if (!savedPw || savedPw !== password.trim()) {
+      if (!savedPw || savedPw !== hashedInput) {
         return res.status(401).json({ error: 'Invalid password.' });
       }
 
@@ -112,7 +119,7 @@ export default async function handler(req, res) {
             id: { title: [{ text: { content: inquiryId } }] },
             name: { rich_text: [{ text: { content: name } }] },
             contact: { rich_text: [{ text: { content: contact } }] },
-            password: { rich_text: [{ text: { content: password.trim() } }] },
+            password: { rich_text: [{ text: { content: hashPassword(password) } }] },
             type: { select: { name: inquiryType || '기타 문의' } },
             category: { select: { name: category || 'All' } },
             product: { rich_text: [{ text: { content: product || '선택 안 함 / 기타' } }] },
