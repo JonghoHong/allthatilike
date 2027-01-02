@@ -300,47 +300,11 @@
       background: #f4f4f4;
     }
 
-    /* Main Image Slider (Carousel) */
-    .main-slider {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      background: #f4f4f4;
-    }
-
-    .slider-track {
+    .detail-more-images {
       display: flex;
-      width: 100%;
-      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    }
-
-    .slider-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f4f4f4;
-    }
-
-    .slider-slide img {
-      width: 100%;
-      height: auto;
-      max-height: 75vh;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-      background: #f4f4f4;
-    }
-
-    .main-single-img {
-      width: 100%;
-      height: auto;
-      max-height: 75vh;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-      background: #f4f4f4;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 24px;
     }
 
     /* Main Image Slider (Carousel) */
@@ -396,38 +360,38 @@
     }
 
     .slider-btn:hover {
-      background: #ffffff;
+    .detail-container {
+      display: grid;
+      grid-template-columns: 7fr 4fr;
+      grid-template-areas:
+        "main info"
+        "more info";
+      column-gap: 60px;
+      row-gap: 24px;
+      align-items: start;
     }
 
-    .slider-btn.prev { left: 14px; }
-    .slider-btn.next { right: 14px; }
+    .detail-main-media {
+      grid-area: main;
+      min-width: 0;
+    }
 
-    .slider-dots {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
+    .detail-more-images {
+      grid-area: more;
       display: flex;
-      gap: 8px;
-      z-index: 2;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
     }
 
-    .slider-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(26, 26, 26, 0.15);
-      cursor: pointer;
-      transition: background 0.2s, transform 0.2s;
-    }
-
-    .slider-dot.active {
-      background: #1a1a1a;
-      transform: scale(1.15);
+    .detail-more-images img {
+      width: 100%;
+      display: block;
+      background: #f4f4f4;
     }
 
     .detail-info {
+      grid-area: info;
       position: sticky;
       top: 120px;
     }
@@ -1019,6 +983,13 @@
       .studio-info {
         grid-template-columns: 1fr;
         gap: 36px;
+      }
+
+      .detail-container {
+        grid-template-areas:
+          "main"
+          "info"
+          "more";
       }
 
       .studio-info {
@@ -1964,9 +1935,8 @@
         `;
 
       container.innerHTML = `
-        <div class="detail-images">
+        <div class="detail-main-media">
           ${sliderHtml}
-          ${detailImagesHtml}
         </div>
         <div class="detail-info">
           <div class="detail-code">${product.id} / ${product.category}</div>
@@ -1987,6 +1957,7 @@
           ` : ''}
           ${actionButtonsHtml}
         </div>
+        ${detailImagesHtml ? `<div class="detail-more-images">${detailImagesHtml}</div>` : ''}
       `;
 
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
