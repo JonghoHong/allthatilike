@@ -1375,9 +1375,7 @@
 
       let filtered = [];
       if (category === 'All') {
-        const featuredFurniture = products.filter(p => p.category === 'Furniture' && p.featured);
-        const featuredProps = products.filter(p => p.category === 'Props' && p.featured);
-        filtered = [...featuredFurniture, ...featuredProps];
+        filtered = products.filter(p => p.featured);
         if (moreLinks) moreLinks.style.display = 'flex';
       } else {
         filtered = products.filter(p => p.category === category);
@@ -1386,7 +1384,7 @@
 
       filtered.forEach((item, index) => {
         const el = document.createElement('article');
-        const layoutClass = item.layout || ['layout-wide', 'layout-tall-right', 'layout-center-small', 'layout-right-wide'][index % 4];
+        const layoutClass = ['layout-wide', 'layout-tall-right', 'layout-center-small', 'layout-right-wide'][index % 4];
         el.className = `gallery-item ${layoutClass}`;
         el.onclick = () => {
           window.location.hash = item.id;
