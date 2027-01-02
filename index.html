@@ -360,6 +360,41 @@
     }
 
     .slider-btn:hover {
+      background: #ffffff;
+    }
+
+    .slider-btn.prev {
+      left: 14px;
+    }
+
+    .slider-btn.next {
+      right: 14px;
+    }
+
+    .slider-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .slider-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .slider-dot.active {
+      background: #1a1a1a;
+      transform: scale(1.15);
+    }
+
     .detail-container {
       display: grid;
       grid-template-columns: 7fr 4fr;
