@@ -62,6 +62,7 @@ export default async function handler(req, res) {
         id: getText(props.id) || `ITEM-${index + 1}`,
         category: getText(props.category) || 'Furniture',
         featured: Boolean(props.featured?.checkbox),
+        order: typeof props.order?.number === 'number' ? props.order.number : 9999,
         title: getText(props.title) || 'Untitled',
         layout: layouts[index % layouts.length],
         image: images[0] || detailImages[0] || '',
@@ -74,6 +75,12 @@ export default async function handler(req, res) {
         description: getText(props.description),
         story: getText(props.story)
       };
+    });
+
+    // Sort by Notion order number (ascending, empty values go last) then id
+    products.sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.id.localeCompare(b.id);
     });
 
     // Short cache to keep Notion image URLs fresh (they expire after ~1 hour)
